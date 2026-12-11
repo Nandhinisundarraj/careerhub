@@ -1,6 +1,7 @@
 
 const express = require("express");
 
+
 const {
   getAllJobs,
   getJobByIdOrSlug,
@@ -19,6 +20,21 @@ const authenticate = require("../../backend/middleware/authenticate");
 const requireRole = require("../../backend/middleware/requireRole");
 
 const router = express.Router();
+
+console.log("Job controller:", {
+  getAllJobs: typeof getAllJobs,
+  getJobByIdOrSlug: typeof getJobByIdOrSlug,
+  createJob: typeof createJob,
+  updateJob: typeof updateJob,
+  updateJobStatus: typeof updateJobStatus,
+  deleteJob: typeof deleteJob,
+  getEmployerJobs: typeof getEmployerJobs,
+  getJobApplications: typeof getJobApplications,
+});
+
+console.log("Application controller:", {
+  applyForJob: typeof applyForJob,
+});
 
 // Public routes
 router.get("/", getAllJobs);

@@ -1,0 +1,287 @@
+
+.applications-page {
+  padding-bottom: 30px;
+}
+
+.applications-page .dashboard-heading {
+  margin-bottom: 30px;
+}
+
+.application-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin-bottom: 32px;
+}
+
+.application-stat-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 22px;
+  background: #ffffff;
+  border: 1px solid #e2ece9;
+  border-radius: 12px;
+}
+
+.application-stat-icon,
+.application-company-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+}
+
+.total-icon {
+  color: #087f70;
+  background: #e5f5f1;
+}
+
+.review-icon {
+  color: #b7791f;
+  background: #fff4dc;
+}
+
+.shortlisted-icon {
+  color: #15803d;
+  background: #e6f7ec;
+}
+
+.application-stat-card h3 {
+  margin: 0 0 5px;
+  color: #193b35;
+  font-size: 25px;
+  font-weight: 700;
+}
+
+.application-stat-card p {
+  margin: 0;
+  color: #718580;
+  font-size: 13px;
+}
+
+.applications-section {
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid #e2ece9;
+  border-radius: 12px;
+}
+
+.applications-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.applications-section-heading h3 {
+  margin: 0 0 6px;
+  color: #193b35;
+  font-size: 19px;
+}
+
+.applications-section-heading p {
+  margin: 0;
+  color: #81928d;
+  font-size: 13px;
+}
+
+.applications-section-heading > span {
+  padding: 7px 12px;
+  color: #087f70;
+  background: #e5f5f1;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.application-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.application-card {
+  padding: 20px;
+  border: 1px solid #e6eeeb;
+  border-radius: 10px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.application-card:hover {
+  border-color: #a8d6cc;
+  box-shadow: 0 4px 14px rgba(20, 90, 75, 0.06);
+}
+
+.application-card-main {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.application-company-icon {
+  color: #087f70;
+  background: #e8f5f1;
+}
+
+.application-job-info h4 {
+  margin: 0 0 6px;
+  color: #193b35;
+  font-size: 16px;
+}
+
+.application-company {
+  margin: 0 0 10px;
+  color: #718580;
+  font-size: 13px;
+}
+
+.application-job-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.application-job-meta span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #84938f;
+  font-size: 12px;
+}
+
+.application-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #edf1ef;
+}
+
+.application-date {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #84938f;
+  font-size: 12px;
+}
+
+.application-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.status-applied,
+.status-pending {
+  color: #946200;
+  background: #fff4d6;
+}
+
+.status-under-review {
+  color: #1d4ed8;
+  background: #e8efff;
+}
+
+.status-shortlisted,
+.status-selected,
+.status-accepted {
+  color: #15803d;
+  background: #dcfce7;
+}
+
+.status-interview {
+  color: #6d28d9;
+  background: #f1eaff;
+}
+
+.status-rejected {
+  color: #b42318;
+  background: #fee4e2;
+}
+
+.status-withdrawn {
+  color: #64748b;
+  background: #f1f5f9;
+}
+
+.empty-applications {
+  padding: 55px 20px;
+  text-align: center;
+}
+
+.empty-applications-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 65px;
+  height: 65px;
+  margin: 0 auto 15px;
+  color: #087f70;
+  background: #e8f5f1;
+  border-radius: 50%;
+}
+
+.empty-applications h4 {
+  margin: 0 0 8px;
+  color: #193b35;
+  font-size: 17px;
+}
+
+.empty-applications p {
+  max-width: 420px;
+  margin: 0 auto;
+  color: #84938f;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.applications-loading,
+.applications-error {
+  padding: 25px;
+  background: #ffffff;
+  border-radius: 10px;
+  color: #718580;
+}
+
+.applications-error {
+  color: #b42318;
+  background: #fee4e2;
+}
+
+@media (max-width: 900px) {
+  .application-stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .applications-section {
+    padding: 16px;
+  }
+
+  .applications-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .application-card-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .application-card {
+    padding: 15px;
+  }
+}

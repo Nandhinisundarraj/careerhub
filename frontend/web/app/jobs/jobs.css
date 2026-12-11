@@ -1,0 +1,256 @@
+
+.public-jobs-page {
+  min-height: 100vh;
+  background: #f5f9f7;
+  padding: 40px 24px;
+}
+
+.public-jobs-container {
+  max-width: 1200px;
+  margin: auto;
+}
+
+.jobs-search-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px;
+  background: white;
+  border: 1px solid #e2e8e5;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+}
+
+.jobs-search-bar input,
+.jobs-search-bar select {
+  min-width: 0;
+  flex: 1;
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid #e2e8e5;
+  border-radius: 8px;
+  outline: none;
+  color: #334155;
+  background: white;
+  font-size: 14px;
+}
+
+.jobs-search-bar input:focus,
+.jobs-search-bar select:focus {
+  border-color: #10b981;
+}
+
+.search-jobs-btn,
+.clear-jobs-btn {
+  padding: 14px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.search-jobs-btn {
+  border: none;
+  background: #0d8878;
+  color: white;
+}
+
+.clear-jobs-btn {
+  border: 1px solid #e2e8e5;
+  color: #475569;
+  background: white;
+}
+
+.jobs-heading {
+  margin: 30px 0 18px;
+}
+
+.jobs-heading h1 {
+  color: #172b3a;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.jobs-heading p {
+  margin-top: 5px;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.public-jobs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.public-job-card {
+  padding: 24px;
+  background: white;
+  border: 1px solid #e2e8e5;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.03);
+}
+
+.public-job-card:hover {
+  border-color: #a7dfd0;
+  box-shadow: 0 5px 18px rgba(15, 118, 110, 0.08);
+}
+
+.job-card-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.company-icon {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: #e0f3ef;
+  color: #0d8878;
+  font-size: 28px;
+}
+
+.job-title-section {
+  flex: 1;
+  min-width: 0;
+}
+
+.job-title-section h2 {
+  color: #172b3a;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.job-title-section p {
+  margin-top: 4px;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.job-type-badge {
+  padding: 7px 12px;
+  border-radius: 20px;
+  background: #e7f5f1;
+  color: #0d8878;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.job-description {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  margin: 18px 0;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.job-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 18px;
+  color: #475569;
+  font-size: 13px;
+}
+
+.job-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.job-skills span {
+  padding: 7px 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+  color: #475569;
+  font-size: 12px;
+}
+
+.job-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid #edf0f2;
+}
+
+.job-card-footer > span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.apply-job-btn {
+  padding: 11px 22px;
+  border-radius: 8px;
+  background: #0d8878;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.apply-job-btn:hover,
+.search-jobs-btn:hover {
+  background: #086f63;
+}
+
+.no-jobs {
+  padding: 60px 20px;
+  text-align: center;
+  background: white;
+  border-radius: 12px;
+}
+
+.no-jobs a {
+  display: inline-block;
+  margin-top: 15px;
+  color: #0d8878;
+}
+
+@media (max-width: 800px) {
+  .public-jobs-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .jobs-search-bar {
+    flex-wrap: wrap;
+  }
+
+  .jobs-search-bar input,
+  .jobs-search-bar select {
+    flex-basis: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .public-jobs-page {
+    padding: 24px 14px;
+  }
+
+  .public-job-card {
+    padding: 18px;
+  }
+
+  .job-card-header {
+    flex-wrap: wrap;
+  }
+
+  .job-meta {
+    flex-direction: column;
+    gap: 9px;
+  }
+}

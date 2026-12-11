@@ -1,4 +1,15 @@
+
 const prisma = require("../lib/prisma");
+const sendEmail = require("../utils/email");
+
+// Send email without interrupting the API if email delivery fails
+const sendNotificationEmail = async (emailData) => {
+  try {
+    await sendEmail(emailData);
+  } catch (error) {
+    console.error("Notification email failed:", error.message);
+  }
+};
 
 // POST /api/jobs/:id/apply
 // Candidate: Apply for an OPEN job
@@ -65,6 +76,7 @@ const applyForJob = async (req, res, next) => {
       });
     }
 
+    // Create application and fetch candidate/job details
     const application = await prisma.application.create({
       data: {
         jobId,
@@ -73,6 +85,12 @@ const applyForJob = async (req, res, next) => {
         resumeLink: resumeLink.trim(),
       },
       include: {
+        candidate: {
+          select: {
+            name: true,
+            email: true,
+          },
+        },
         job: {
           include: {
             company: {
@@ -83,6 +101,46 @@ const applyForJob = async (req, res, next) => {
           },
         },
       },
+    });
+
+    // Send application confirmation email to candidate
+    await sendNotificationEmail({
+      to: application.candidate.email,
+      subject: "Application Submitted Successfully - CareerHub",
+      html: `
+        <div style="font-family: Arial, sans-serif; padding: 20px; color: #333;">
+          <h2>Hello ${application.candidate.name || "Candidate"},</h2>
+
+          <p>Your job application has been submitted successfully!</p>
+
+          <h3>Application Details</h3>
+
+          <p>
+            <strong>Job Title:</strong>
+            ${application.job.title}
+          </p>
+
+          <p>
+            <strong>Company:</strong>
+            ${application.job.company.name}
+          </p>
+
+          <p>
+            <strong>Application Status:</strong>
+            Applied
+          </p>
+
+          <p>
+            Thank you for applying through CareerHub.
+            We will notify you when the employer updates your application status.
+          </p>
+
+          <p>
+            Best regards,<br/>
+            CareerHub Team
+          </p>
+        </div>
+      `,
     });
 
     return res.status(201).json({
@@ -176,21 +234,35 @@ const withdrawApplication = async (req, res, next) => {
 };
 
 // PATCH /api/applications/:id/status
-// Employer: Shortlist or reject applicant
+// Employer: Update applicant status
 const updateApplicationStatus = async (req, res, next) => {
   try {
     const { id } = req.params;
     const { status } = req.body;
 
-    if (!["SHORTLISTED", "REJECTED"].includes(status)) {
+    const allowedStatuses = [
+      "UNDER_REVIEW",
+      "SHORTLISTED",
+      "REJECTED",
+    ];
+
+    if (!allowedStatuses.includes(status)) {
       return res.status(400).json({
-        message: "Status must be SHORTLISTED or REJECTED",
+        message:
+          "Status must be UNDER_REVIEW, SHORTLISTED or REJECTED",
       });
     }
 
+    // Fetch application, candidate and company details
     const application = await prisma.application.findUnique({
       where: { id },
       include: {
+        candidate: {
+          select: {
+            name: true,
+            email: true,
+          },
+        },
         job: {
           include: {
             company: true,
@@ -205,15 +277,85 @@ const updateApplicationStatus = async (req, res, next) => {
       });
     }
 
+    // Verify employer owns this job
     if (application.job.company.ownerId !== req.user.userId) {
       return res.status(403).json({
-        message: "You cannot update applicants for another employer's job",
+        message:
+          "You cannot update applicants for another employer's job",
       });
     }
 
+    // Prevent duplicate emails when status remains unchanged
+    if (application.status === status) {
+      return res.status(200).json({
+        success: true,
+        message: "Application already has this status",
+        data: application,
+      });
+    }
+
+    // Update application status
     const updatedApplication = await prisma.application.update({
       where: { id },
       data: { status },
+    });
+
+    const statusLabels = {
+      UNDER_REVIEW: "Under Review",
+      SHORTLISTED: "Shortlisted",
+      REJECTED: "Rejected",
+    };
+
+    const statusMessages = {
+      UNDER_REVIEW:
+        "Your application is currently under review by the employer.",
+
+      SHORTLISTED:
+        "Congratulations! Your application has been shortlisted by the employer.",
+
+      REJECTED:
+        "Thank you for your interest. Unfortunately, your application was not selected by the employer.",
+    };
+
+    // Send status update email only to candidate
+    await sendNotificationEmail({
+      to: application.candidate.email,
+      subject: `Application Status Update - ${statusLabels[status]} | CareerHub`,
+      html: `
+        <div style="font-family: Arial, sans-serif; padding: 20px; color: #333;">
+          <h2>Hello ${application.candidate.name || "Candidate"},</h2>
+
+          <p>The employer has updated your job application.</p>
+
+          <h3>Application Details</h3>
+
+          <p>
+            <strong>Job Title:</strong>
+            ${application.job.title}
+          </p>
+
+          <p>
+            <strong>Company:</strong>
+            ${application.job.company.name}
+          </p>
+
+          <p>
+            <strong>Updated Application Status:</strong>
+            ${statusLabels[status]}
+          </p>
+
+          <p>${statusMessages[status]}</p>
+
+          <p>
+            You can log in to CareerHub to view your application details.
+          </p>
+
+          <p>
+            Best regards,<br/>
+            CareerHub Team
+          </p>
+        </div>
+      `,
     });
 
     return res.status(200).json({
@@ -226,9 +368,129 @@ const updateApplicationStatus = async (req, res, next) => {
   }
 };
 
+// GET /api/applications/:id/applicant
+// Employer: View applicant profile for their own company's job
+const getApplicantProfile = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+
+    const application = await prisma.application.findUnique({
+      where: { id },
+      include: {
+        job: {
+          include: {
+            company: {
+              select: {
+                id: true,
+                name: true,
+                ownerId: true,
+              },
+            },
+          },
+        },
+        candidate: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            phone: true,
+            location: true,
+            headline: true,
+            bio: true,
+            website: true,
+            github: true,
+            linkedin: true,
+            skills: true,
+            education: true,
+            experiences: true,
+          },
+        },
+      },
+    });
+
+    if (!application) {
+      return res.status(404).json({
+        message: "Application not found",
+      });
+    }
+
+    // Check whether this employer owns the job
+    if (application.job.company.ownerId !== req.user.userId) {
+      return res.status(403).json({
+        message:
+          "You cannot view applicants for another employer's job",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Applicant profile fetched successfully",
+      data: {
+        applicationId: application.id,
+        applicationStatus: application.status,
+        appliedAt: application.createdAt,
+        coverLetter: application.coverLetter,
+        resumeLink: application.resumeLink,
+        job: {
+          id: application.job.id,
+          title: application.job.title,
+          company: application.job.company.name,
+        },
+        applicant: application.candidate,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// GET /api/employer/applicants
+// Employer: Get all applicants for their jobs
+const getEmployerApplicants = async (req, res, next) => {
+  try {
+    const applications = await prisma.application.findMany({
+      where: {
+        job: {
+          company: {
+            ownerId: req.user.userId,
+          },
+        },
+      },
+      include: {
+        candidate: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+          },
+        },
+        job: {
+          select: {
+            id: true,
+            title: true,
+          },
+        },
+      },
+      orderBy: {
+        createdAt: "desc",
+      },
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Employer applicants fetched successfully",
+      data: applications,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   applyForJob,
   getMyApplications,
   withdrawApplication,
   updateApplicationStatus,
+  getApplicantProfile,
+  getEmployerApplicants,
 };

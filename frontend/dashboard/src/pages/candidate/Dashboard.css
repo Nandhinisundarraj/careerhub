@@ -1,0 +1,337 @@
+
+/* Dashboard Layout */
+.candidate-dashboard {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 28px;
+  color: #1e293b;
+  box-sizing: border-box;
+}
+
+/* Dashboard Heading */
+.dashboard-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.dashboard-heading h1 {
+  font-size: 28px;
+  font-weight: 700;
+  color: #172033;
+  margin: 0 0 6px;
+}
+
+.dashboard-heading p {
+  font-size: 14px;
+  color: #64748b;
+  margin: 0;
+}
+
+/* Primary Button */
+.find-jobs-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 20px;
+  background: #087f70;
+  color: #ffffff;
+  text-decoration: none;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+  white-space: nowrap;
+}
+
+.find-jobs-btn:hover {
+  background: #06665b;
+  transform: translateY(-1px);
+}
+
+/* Statistics */
+.dashboard-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin-bottom: 32px;
+}
+
+.stat-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: #ffffff;
+  padding: 22px;
+  border: 1px solid #e5eaf0;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+}
+
+/* Stat Icons */
+.stat-icon {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  font-size: 22px;
+}
+
+.stat-icon.blue {
+  background: #e0f2f1;
+  color: #087f70;
+}
+
+.stat-icon.purple {
+  background: #f1eafe;
+  color: #7c3aed;
+}
+
+.stat-icon.orange {
+  background: #fff1df;
+  color: #ea8a19;
+}
+
+/* Stat Information */
+.stat-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.stat-info h3 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+  color: #172033;
+}
+
+.stat-info p {
+  margin: 0;
+  font-size: 13px;
+  color: #64748b;
+  font-weight: 500;
+}
+
+/* Recent Applications Section */
+.recent-applications {
+  background: #ffffff;
+  border: 1px solid #e5eaf0;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+/* Section Heading */
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.section-heading h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #172033;
+}
+
+.section-heading a {
+  color: #087f70;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.section-heading a:hover {
+  color: #06665b;
+  text-decoration: underline;
+}
+
+/* Application List */
+.application-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.application-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 0;
+  border-bottom: 1px solid #edf0f4;
+}
+
+.application-item:first-child {
+  padding-top: 8px;
+}
+
+.application-item:last-child {
+  border-bottom: none;
+  padding-bottom: 4px;
+}
+
+/* Company Icon */
+.application-company-icon {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e0f2f1;
+  color: #087f70;
+  border-radius: 10px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+/* Application Details */
+.application-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.application-details h3 {
+  margin: 0 0 5px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #172033;
+}
+
+.application-details p {
+  margin: 0;
+  font-size: 13px;
+  color: #64748b;
+}
+
+/* Application Status */
+.application-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.application-status.pending {
+  background: #fff7e6;
+  color: #b7791f;
+}
+
+.application-status.shortlisted {
+  background: #e0f2f1;
+  color: #087f70;
+}
+
+.application-status.rejected {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.application-status.accepted {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+/* Empty Applications */
+.empty-applications {
+  text-align: center;
+  padding: 40px 20px;
+  color: #64748b;
+}
+
+.empty-applications p {
+  margin: 0 0 16px;
+  font-size: 14px;
+}
+
+/* Loading */
+.dashboard-loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 250px;
+  color: #64748b;
+  font-size: 15px;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .candidate-dashboard {
+    padding: 20px;
+  }
+
+  .dashboard-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .dashboard-heading h1 {
+    font-size: 24px;
+  }
+
+  .dashboard-stats {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .stat-card {
+    padding: 18px;
+  }
+
+  .recent-applications {
+    padding: 18px;
+  }
+}
+
+@media (max-width: 480px) {
+  .candidate-dashboard {
+    padding: 14px;
+  }
+
+  .dashboard-heading h1 {
+    font-size: 22px;
+  }
+
+  .find-jobs-btn {
+    width: 100%;
+  }
+
+  .application-item {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .application-status {
+    margin-left: 60px;
+  }
+
+  .section-heading h2 {
+    font-size: 16px;
+  }
+}

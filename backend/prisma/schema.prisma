@@ -27,6 +27,7 @@ enum JobStatus {
 
 enum ApplicationStatus {
   APPLIED
+  UNDER_REVIEW
   SHORTLISTED
   REJECTED
 }
@@ -38,9 +39,63 @@ model User {
   passwordHash String
   role         Role
   createdAt    DateTime @default(now())
+  updatedAt    DateTime @default(now()) @updatedAt
+
+  // Candidate profile details
+  phone          String?
+  location       String?
+  headline       String?
+  bio            String?  @db.Text
+  website        String?
+  github         String?
+  linkedin       String?
+  resumeUrl      String?
+  resumePublicId String?
+  coverLetter    String?  @db.Text
+  skills         String[] @default([])
 
   company      Company?
   applications Application[]
+  savedJobs    SavedJob[]
+  education    Education[]
+  experiences  Experience[]
+  loginOtp     LoginOtp?
+}
+
+model Education {
+  id           String   @id @default(cuid())
+  candidateId  String
+  institution  String
+  degree       String
+  fieldOfStudy String?
+  startYear    Int
+  endYear      Int?
+  grade        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  candidate User @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+
+  @@index([candidateId])
+}
+
+model Experience {
+  id               String   @id @default(cuid())
+  candidateId      String
+  jobTitle         String
+  companyName      String
+  employmentType   String?
+  location         String?
+  startDate        DateTime
+  endDate          DateTime?
+  currentlyWorking Boolean  @default(false)
+  description      String?  @db.Text
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  candidate User @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+
+  @@index([candidateId])
 }
 
 model Company {
@@ -53,10 +108,10 @@ model Company {
 }
 
 model Job {
-  id          String   @id @default(cuid())
+  id          String    @id @default(cuid())
   title       String
-  slug        String   @unique
-  description String   @db.Text
+  slug        String    @unique
+  description String    @db.Text
   location    String
   type        JobType
   salaryMin   Int?
@@ -64,10 +119,11 @@ model Job {
   skills      String[]
   status      JobStatus @default(OPEN)
   companyId   String
-  createdAt   DateTime @default(now())
+  createdAt   DateTime  @default(now())
 
   company      Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
   applications Application[]
+  savedBy      SavedJob[]
 
   @@index([companyId])
   @@index([status])
@@ -87,4 +143,32 @@ model Application {
 
   @@unique([jobId, candidateId])
   @@index([candidateId])
+}
+
+model SavedJob {
+  id          String   @id @default(cuid())
+  candidateId String
+  jobId       String
+  createdAt   DateTime @default(now())
+
+  candidate User @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  job       Job  @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@unique([candidateId, jobId])
+  @@index([candidateId])
+  @@index([jobId])
+}
+
+model LoginOtp {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  otpHash   String
+  expiresAt DateTime
+  attempts  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
 }

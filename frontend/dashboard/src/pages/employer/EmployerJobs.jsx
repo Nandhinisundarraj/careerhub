@@ -1,0 +1,247 @@
+
+import { useEffect, useState, useCallback } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+
+import {
+  getEmployerJobs,
+  updateJobStatus,
+  deleteJob,
+} from "../../api/employerApi";
+
+import Toast from "../../components/common/Toast";
+import "./employer.css";
+
+function EmployerJobs() {
+  const [jobs, setJobs] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [actionLoading, setActionLoading] = useState("");
+  const [toast, setToast] = useState("");
+  const [toastType, setToastType] = useState("success");
+
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const closeToast = useCallback(() => {
+    setToast("");
+  }, []);
+
+  const showToast = (message, type = "success") => {
+    setToastType(type);
+    setToast(message);
+  };
+
+  // Fetch employer jobs
+  const fetchJobs = async () => {
+    try {
+      setLoading(true);
+
+      const response = await getEmployerJobs();
+      setJobs(response.data ?? []);
+    } catch (err) {
+      console.error("Fetch jobs error:", err);
+
+      showToast(
+        err.response?.data?.message || "Unable to load your jobs.",
+        "error"
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchJobs();
+  }, []);
+
+  // Display success message after creating or editing a job
+  useEffect(() => {
+    if (location.state?.successMessage) {
+      showToast(location.state.successMessage);
+
+      navigate(location.pathname, {
+        replace: true,
+        state: null,
+      });
+    }
+  }, [location.state, location.pathname, navigate]);
+
+  // Edit job
+  const handleEdit = (job) => {
+    navigate(`/employer/post-job?edit=${job.id}`, {
+      state: { job },
+    });
+  };
+
+  // Open or close a job
+  const handleStatusChange = async (job) => {
+    const newStatus = job.status === "OPEN" ? "CLOSED" : "OPEN";
+
+    try {
+      setActionLoading(job.id);
+
+      await updateJobStatus(job.id, newStatus);
+
+      setJobs((previousJobs) =>
+        previousJobs.map((item) =>
+          item.id === job.id
+            ? { ...item, status: newStatus }
+            : item
+        )
+      );
+
+      showToast(
+        newStatus === "OPEN"
+          ? "Job reopened successfully!"
+          : "Job closed successfully!"
+      );
+    } catch (err) {
+      console.error("Update status error:", err);
+
+      showToast(
+        err.response?.data?.message || "Unable to update job status.",
+        "error"
+      );
+    } finally {
+      setActionLoading("");
+    }
+  };
+
+  // Delete job
+  const handleDelete = async (jobId) => {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this job?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setActionLoading(jobId);
+
+      await deleteJob(jobId);
+
+      setJobs((previousJobs) =>
+        previousJobs.filter((job) => job.id !== jobId)
+      );
+
+      showToast("Job deleted successfully!");
+    } catch (err) {
+      console.error("Delete job error:", err);
+
+      showToast(
+        err.response?.data?.message || "Unable to delete this job.",
+        "error"
+      );
+    } finally {
+      setActionLoading("");
+    }
+  };
+
+  return (
+    <div className="employer-jobs">
+      <Toast
+        message={toast}
+        type={toastType}
+        onClose={closeToast}
+      />
+
+      <div className="employer-jobs-header">
+        <div>
+          <h2>My Jobs</h2>
+          <p>View and manage your job postings.</p>
+        </div>
+
+        <button
+          className="post-job-button"
+          onClick={() => navigate("/employer/post-job")}
+        >
+          + Post a Job
+        </button>
+      </div>
+
+      {loading ? (
+        <p>Loading jobs...</p>
+      ) : jobs.length === 0 ? (
+        <div className="empty-jobs">
+          <h3>No Jobs Posted Yet</h3>
+          <p>Create your first job posting to get started.</p>
+
+          <button
+            className="post-job-button"
+            onClick={() => navigate("/employer/post-job")}
+          >
+            Post a Job
+          </button>
+        </div>
+      ) : (
+        <div className="employer-jobs-list">
+          {jobs.map((job) => (
+            <div className="employer-job-card" key={job.id}>
+              <div className="employer-job-info">
+                <div className="employer-job-title">
+                  <h3>{job.title}</h3>
+
+                  <span
+                    className={`job-status ${
+                      job.status === "OPEN" ? "open" : "closed"
+                    }`}
+                  >
+                    {job.status}
+                  </span>
+                </div>
+
+                <p>{job.location}</p>
+
+                <p>
+                  Job Type: {job.type?.replace("_", " ")}
+                </p>
+
+                <p>
+                  Applicants: {job._count?.applications ?? 0}
+                </p>
+
+                <small>
+                  Posted:{" "}
+                  {job.createdAt
+                    ? new Date(job.createdAt).toLocaleDateString()
+                    : "N/A"}
+                </small>
+              </div>
+
+              <div className="employer-job-actions">
+                <button
+                  className="edit-job-button"
+                  disabled={actionLoading === job.id}
+                  onClick={() => handleEdit(job)}
+                >
+                  Edit
+                </button>
+
+                <button
+                  className="status-button"
+                  disabled={actionLoading === job.id}
+                  onClick={() => handleStatusChange(job)}
+                >
+                  {actionLoading === job.id
+                    ? "Please wait..."
+                    : job.status === "OPEN"
+                    ? "Close Job"
+                    : "Reopen Job"}
+                </button>
+
+                <button
+                  className="delete-job-button"
+                  disabled={actionLoading === job.id}
+                  onClick={() => handleDelete(job.id)}
+                >
+                  Delete
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default EmployerJobs;

@@ -1,9 +1,24 @@
+const path = require("path");
+const dotenv = require("dotenv");
 
-require("dotenv").config({
-  path: require("path").resolve(__dirname, "../../.env")
+const envPath = path.resolve(__dirname, "../.env");
+
+dotenv.config({
+  path: envPath,
+  override: true,
 });
 
+console.log("Environment file:", envPath);
+console.log(
+  "Resend API key loaded:",
+  Boolean(process.env.RESEND_API_KEY)
+);
+
 const app = require("./app");
+
+// Keep your existing listen/server code below
+
+// Keep the rest of your existing server code below
 const prisma = require("../backend/lib/prisma");
 
 const PORT = process.env.PORT || 5000;

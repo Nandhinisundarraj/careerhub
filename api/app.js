@@ -7,6 +7,8 @@ const authRoutes = require("./routes/auth.routes");
 const jobRoutes = require("./routes/job.routes");
 const applicationRoutes = require("./routes/application.routes");
 const employerRoutes = require("./routes/employer.routes");
+const profileRoutes = require("./routes/profile.routes");
+const savedJobRoutes = require("./routes/savedjob.routes");
 
 const requestLogger = require("../backend/middleware/requestLogger");
 const errorHandler = require("../backend/middleware/errorHandler");
@@ -29,9 +31,10 @@ app.use("/api/health", healthRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/jobs", jobRoutes);
 // app.use("/api/employer/jobs", jobRoutes);
-
 app.use("/api/employer", employerRoutes);
 app.use("/api/applications", applicationRoutes);
+app.use("/api/profile", profileRoutes);
+app.use("/api/saved-jobs", savedJobRoutes);
 // 404 handler
 app.use((req, res) => {
   res.status(404).json({
