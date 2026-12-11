@@ -12,7 +12,7 @@ import {
   getEmployerJobs,
 } from "../../api/employerApi";
 
-import "./employer.css";
+import "./Employer.css";
 
 function PostJob() {
   const navigate = useNavigate();

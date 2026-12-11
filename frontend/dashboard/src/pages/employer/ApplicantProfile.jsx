@@ -8,7 +8,7 @@ import {
 } from "../../api/employerApi";
 
 import Toast from "../../components/common/Toast";
-import "./employer.css";
+import "./Employer.css";
 
 function ApplicantProfile() {
   const { applicationId } = useParams();

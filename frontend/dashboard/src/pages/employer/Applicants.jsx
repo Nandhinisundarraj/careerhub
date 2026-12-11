@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getEmployerApplicants } from "../../api/employerApi";
 import Toast from "../../components/common/Toast";
-import "./employer.css";
+import "./Employer.css";
 
 function Applicants() {
   const navigate = useNavigate();

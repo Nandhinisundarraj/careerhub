@@ -9,7 +9,7 @@ import {
 } from "../../api/employerApi";
 
 import Toast from "../../components/common/Toast";
-import "./employer.css";
+import "./Employer.css";
 
 function EmployerJobs() {
   const [jobs, setJobs] = useState([]);
