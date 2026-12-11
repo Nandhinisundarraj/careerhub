@@ -15,6 +15,12 @@ const errorHandler = require("../backend/middleware/errorHandler");
 
 const app = express();
 
+app.get("/", (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "CareerHub Backend is running on Vercel",
+  });
+});
 const allowedOrigins = [
   "http://localhost:5173",
   "https://careerhub-jobportal-20zm.onrender.com",
