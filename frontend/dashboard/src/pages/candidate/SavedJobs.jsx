@@ -9,6 +9,7 @@ import {
   Building2,
   LoaderCircle,
   X,
+  Eye,
 } from "lucide-react";
 
 import api from "../../api/axios";
@@ -22,9 +23,9 @@ function SavedJobs() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [selectedJob, setSelectedJob] = useState(null);
+  const [viewJob, setViewJob] = useState(null);
   const [removingJobIds, setRemovingJobIds] = useState([]);
 
-  // Fetch saved jobs and applied jobs
   useEffect(() => {
     let ignore = false;
 
@@ -41,7 +42,6 @@ function SavedJobs() {
         if (ignore) return;
 
         const savedList = savedResponse.data.data || [];
-
         const applicationList = appliedResponse.data.data || [];
 
         setSavedJobs(savedList);
@@ -72,7 +72,6 @@ function SavedJobs() {
     };
   }, []);
 
-  // Format salary
   const formatSalary = (min, max) => {
     if (min == null && max == null) {
       return "Salary not specified";
@@ -90,7 +89,6 @@ function SavedJobs() {
     return `Up to ${formatAmount(max)}`;
   };
 
-  // Format job type
   const formatJobType = (type) => {
     const labels = {
       FULL_TIME: "Full Time",
@@ -102,7 +100,6 @@ function SavedJobs() {
     return labels[type] || type;
   };
 
-  // Format date
   const formatDate = (date) => {
     if (!date) return "";
 
@@ -113,7 +110,6 @@ function SavedJobs() {
     });
   };
 
-  // Remove saved job
   const handleRemoveSavedJob = async (jobId) => {
     const id = String(jobId);
 
@@ -144,13 +140,11 @@ function SavedJobs() {
     }
   };
 
-  // Open application modal
   const handleApply = (job) => {
     setMessage("");
     setSelectedJob(job);
   };
 
-  // After successful application
   const handleApplySuccess = (successMessage) => {
     if (selectedJob) {
       const jobId = String(selectedJob.id);
@@ -173,11 +167,9 @@ function SavedJobs() {
         <p>Keep track of job opportunities you are interested in.</p>
       </div>
 
-      {/* Message */}
       {message && (
         <div className="saved-jobs-message" role="status">
           {message}
-
           <button
             type="button"
             onClick={() => setMessage("")}
@@ -188,7 +180,6 @@ function SavedJobs() {
         </div>
       )}
 
-      {/* Loading */}
       {loading && (
         <div className="saved-jobs-loading">
           <LoaderCircle size={28} className="loading-spinner" />
@@ -196,14 +187,10 @@ function SavedJobs() {
         </div>
       )}
 
-      {/* Error */}
       {!loading && error && (
-        <div className="dashboard-error">
-          {error}
-        </div>
+        <div className="dashboard-error">{error}</div>
       )}
 
-      {/* Empty State */}
       {!loading && !error && savedJobs.length === 0 && (
         <div className="empty-applications">
           <Bookmark size={35} />
@@ -212,7 +199,6 @@ function SavedJobs() {
         </div>
       )}
 
-      {/* Saved Jobs List */}
       {!loading && !error && savedJobs.length > 0 && (
         <div className="saved-jobs-list">
           {savedJobs.map((item) => {
@@ -224,7 +210,6 @@ function SavedJobs() {
 
             return (
               <article className="saved-job-card" key={item.id}>
-                {/* Job Header */}
                 <div className="saved-job-header">
                   <div className="saved-job-company-icon">
                     <Building2 size={25} />
@@ -232,10 +217,7 @@ function SavedJobs() {
 
                   <div className="saved-job-title">
                     <h3>{job.title || "Job Title"}</h3>
-
-                    <p>
-                      {job.company?.name || "Company"}
-                    </p>
+                    <p>{job.company?.name || "Company"}</p>
                   </div>
 
                   <button
@@ -247,14 +229,16 @@ function SavedJobs() {
                     aria-label="Remove saved job"
                   >
                     {isRemoving ? (
-                      <LoaderCircle size={19} className="loading-spinner" />
+                      <LoaderCircle
+                        size={19}
+                        className="loading-spinner"
+                      />
                     ) : (
                       <Bookmark size={20} fill="currentColor" />
                     )}
                   </button>
                 </div>
 
-                {/* Job Details */}
                 <div className="saved-job-details">
                   <span>
                     <MapPin size={16} />
@@ -279,12 +263,12 @@ function SavedJobs() {
                   )}
                 </div>
 
-                {/* Description */}
                 <div className="saved-job-description">
-                  <p>{job.description || "No description available."}</p>
+                  <p>
+                    {job.description || "No description available."}
+                  </p>
                 </div>
 
-                {/* Skills */}
                 {Array.isArray(job.skills) &&
                   job.skills.length > 0 && (
                     <div className="saved-job-skills">
@@ -296,26 +280,40 @@ function SavedJobs() {
                     </div>
                   )}
 
-                {/* Footer */}
                 <div className="saved-job-footer">
                   <span className="saved-job-status">
-                    {isApplied ? "Application submitted" : "Saved job"}
+                    {isApplied
+                      ? "Application submitted"
+                      : job.status !== "OPEN"
+                        ? "Job closed"
+                        : "Saved job"}
                   </span>
 
-                  <button
-                    type="button"
-                    className={`saved-apply-btn ${
-                      isApplied ? "applied" : ""
-                    }`}
-                    onClick={() => handleApply(job)}
-                    disabled={isApplied || job.status !== "OPEN"}
-                  >
-                    {isApplied
-                      ? "Applied"
-                      : job.status !== "OPEN"
-                        ? "Closed"
-                        : "Apply Now"}
-                  </button>
+                  <div className="saved-job-actions">
+                    <button
+                      type="button"
+                      className="saved-details-btn"
+                      onClick={() => setViewJob(job)}
+                    >
+                      <Eye size={16} />
+                      View Details
+                    </button>
+
+                    <button
+                      type="button"
+                      className={`saved-apply-btn ${
+                        isApplied ? "applied" : ""
+                      }`}
+                      onClick={() => handleApply(job)}
+                      disabled={isApplied || job.status !== "OPEN"}
+                    >
+                      {isApplied
+                        ? "Applied"
+                        : job.status !== "OPEN"
+                          ? "Closed"
+                          : "Apply Now"}
+                    </button>
+                  </div>
                 </div>
               </article>
             );
@@ -323,13 +321,105 @@ function SavedJobs() {
         </div>
       )}
 
-      {/* Apply Job Modal */}
       {selectedJob && (
         <ApplyJob
           job={selectedJob}
           onClose={() => setSelectedJob(null)}
           onSuccess={handleApplySuccess}
         />
+      )}
+
+      {viewJob && (
+        <div
+          className="saved-details-overlay"
+          onClick={() => setViewJob(null)}
+        >
+          <div
+            className="saved-details-modal"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="saved-details-close"
+              onClick={() => setViewJob(null)}
+              aria-label="Close details"
+            >
+              <X size={21} />
+            </button>
+
+            <h2>{viewJob.title}</h2>
+            <p className="saved-details-company">
+              <Building2 size={17} />
+              {viewJob.company?.name || "Company"}
+            </p>
+
+            <div className="saved-details-info">
+              <p>
+                <MapPin size={16} />
+                {viewJob.location || "Location not specified"}
+              </p>
+              <p>
+                <BriefcaseBusiness size={16} />
+                {formatJobType(viewJob.type)}
+              </p>
+              <p>
+                <IndianRupee size={16} />
+                {formatSalary(viewJob.salaryMin, viewJob.salaryMax)}
+              </p>
+            </div>
+
+            <h4>Job Description</h4>
+            <p className="saved-details-description">
+              {viewJob.description || "No description available."}
+            </p>
+
+            {Array.isArray(viewJob.skills) &&
+              viewJob.skills.length > 0 && (
+                <>
+                  <h4>Required Skills</h4>
+                  <div className="saved-job-skills">
+                    {viewJob.skills.map((skill, index) => (
+                      <span key={`${skill}-${index}`}>
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+                </>
+              )}
+
+            <div className="saved-details-modal-footer">
+              {appliedJobs.includes(String(viewJob.id)) ? (
+                <button
+                  type="button"
+                  className="saved-apply-btn applied"
+                  disabled
+                >
+                  Applied
+                </button>
+              ) : viewJob.status !== "OPEN" ? (
+                <button
+                  type="button"
+                  className="saved-apply-btn"
+                  disabled
+                >
+                  Closed
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="saved-apply-btn"
+                  onClick={() => {
+                    const job = viewJob;
+                    setViewJob(null);
+                    handleApply(job);
+                  }}
+                >
+                  Apply Now
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

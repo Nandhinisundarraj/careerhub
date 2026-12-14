@@ -103,7 +103,7 @@ function Login() {
 
           <button type="submit" disabled={loading}>
             {loading ? "Sending OTP..." : "Login"}
-          </button>
+          </button><br />
         </form>
 
         <p>
