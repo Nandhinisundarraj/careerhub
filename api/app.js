@@ -22,7 +22,7 @@ app.get("/", (req, res) => {
   });
 });
 const allowedOrigins = [
-  "http://localhost:5173",
+  "https://careerhub-chi-seven.vercel.app",
   "https://careerhub-jobportal-20zm.onrender.com",
 ];
 

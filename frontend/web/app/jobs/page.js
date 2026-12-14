@@ -132,7 +132,7 @@ export default async function JobsPage({ searchParams }) {
                   </span>
 
                   <a
-                    href={`http://localhost:5173/login?jobId=${encodeURIComponent(job.id)}`}
+                    href={`https://careerhub-chi-seven.vercel.app/login?jobId=${encodeURIComponent(job.id)}`}
                     className="apply-job-btn"
                   >
                     Apply Now

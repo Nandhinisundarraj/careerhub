@@ -17,11 +17,11 @@ function Navbar() {
         </nav>
 
         <div className="navbar-actions">
-          <Link href="http://localhost:5173/login" className="login-btn">
+          <Link href="https://careerhub-chi-seven.vercel.app/login" className="login-btn">
             Login
           </Link>
 
-          <Link href="http://localhost:5173/register" className="signup-btn">
+          <Link href="https://careerhub-chi-seven.vercel.app/register" className="signup-btn">
             Sign Up
           </Link>
         </div>
