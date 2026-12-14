@@ -22,7 +22,7 @@ const allowedOrigins = [
   "http://localhost:5173",
   "http://localhost:3000",
   "https://careerhub-chi-seven.vercel.app",
-  "https://careerhub-g449jodh2-xyz-15b5.vercel.app",
+   "https://careerhub-ouq70aacu-xyz-15b5.vercel.app",
   "https://careerhub-tmx7.vercel.app",
   
 ]
