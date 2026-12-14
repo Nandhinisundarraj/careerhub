@@ -10,7 +10,12 @@ const {
   uploadResume,
   getResume,
   deleteResume,
+  uploadMultipleResume,
+  getAllResumes,
+  viewMultipleResume,
+  deleteMultipleResume,
 } = require("../../backend/controllers/resume.controller");
+
 const {
   getProfile,
   updateProfile,
@@ -29,11 +34,18 @@ const {
   updateExperience,
   deleteExperience,
 } = require("../../backend/controllers/experience.controller");
-// Profile routes
+
+// =====================================
+// PROFILE ROUTES
+// =====================================
+
 router.get("/", authenticate, requireRole("CANDIDATE"), getProfile);
 router.put("/", authenticate, requireRole("CANDIDATE"), updateProfile);
 
-// Education routes
+// =====================================
+// EDUCATION ROUTES
+// =====================================
+
 router.post(
   "/education",
   authenticate,
@@ -62,7 +74,10 @@ router.delete(
   deleteEducation
 );
 
-// Experience routes
+// =====================================
+// EXPERIENCE ROUTES
+// =====================================
+
 router.post(
   "/experience",
   authenticate,
@@ -91,7 +106,47 @@ router.delete(
   deleteExperience
 );
 
-// Resume routes
+// =====================================
+// MULTIPLE RESUME ROUTES
+// =====================================
+
+// Upload a new resume
+router.post(
+  "/resumes",
+  authenticate,
+  requireRole("CANDIDATE"),
+  uploadResumeMiddleware.single("resume"),
+  uploadMultipleResume
+);
+
+// Get all uploaded resumes
+router.get(
+  "/resumes",
+  authenticate,
+  requireRole("CANDIDATE"),
+  getAllResumes
+);
+
+// View a selected resume
+router.get(
+  "/resumes/:id/view",
+  authenticate,
+  requireRole("CANDIDATE"),
+  viewMultipleResume
+);
+
+// Delete a selected resume
+router.delete(
+  "/resumes/:id",
+  authenticate,
+  requireRole("CANDIDATE"),
+  deleteMultipleResume
+);
+
+// =====================================
+// LEGACY SINGLE RESUME ROUTES
+// =====================================
+
 router.post(
   "/resume",
   authenticate,
@@ -113,4 +168,5 @@ router.delete(
   requireRole("CANDIDATE"),
   deleteResume
 );
+
 module.exports = router;

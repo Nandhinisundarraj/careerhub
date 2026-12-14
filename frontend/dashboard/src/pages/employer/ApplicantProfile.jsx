@@ -51,8 +51,6 @@ function ApplicantProfile() {
   const handleStatusChange = async (e) => {
     const newStatus = e.target.value;
 
-    // APPLIED is the initial application status.
-    // Backend only allows SHORTLISTED and REJECTED updates.
     if (!["SHORTLISTED", "REJECTED"].includes(newStatus)) {
       return;
     }
@@ -183,6 +181,8 @@ function ApplicantProfile() {
 
   const applicant = profile.applicant || {};
   const job = profile.job || {};
+
+  const resumeUrl = profile.resumeViewUrl || profile.resumeLink;
 
   return (
     <div className="applicant-profile-page">
@@ -336,18 +336,28 @@ function ApplicantProfile() {
           </div>
         )}
 
-        {profile.resumeLink && (
-          <div className="applicant-resume">
-            <h4>Resume</h4>
-            <a
-              href={profile.resumeLink}
-              target="_blank"
-              rel="noreferrer"
-            >
-              View Resume ↗
-            </a>
-          </div>
-        )}
+        {/* Submitted Resume */}
+        <div className="applicant-resume">
+          <h4>Resume</h4>
+
+          {resumeUrl ? (
+            <>
+              <p>{profile.resumeName || "Submitted Resume"}</p>
+
+              <a
+                href={resumeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                View Resume ↗
+              </a>
+            </>
+          ) : (
+            <p className="profile-empty">
+              No resume was submitted with this application.
+            </p>
+          )}
+        </div>
       </div>
     </div>
   );

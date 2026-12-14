@@ -789,6 +789,27 @@
 }
 
 /* Applicants Dashboard */
+/* =================================
+   EMPLOYER PAGE HEADER
+================================= */
+
+.employer-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.employer-page-header h2 {
+  color: #263d3a;
+  font-size: 23px;
+  margin-bottom: 6px;
+}
+
+.employer-page-header p {
+  color: #77938b;
+  font-size: 14px;
+}
 
 .applicant-summary {
   display: grid;
@@ -1364,4 +1385,307 @@
   .dashboard-section {
     padding: 15px;
   }
+}
+
+/* Delete Confirmation Modal */
+
+.delete-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 9999;
+  animation: modalFadeIn 0.2s ease;
+}
+
+.delete-modal {
+  background: #ffffff;
+  width: 100%;
+  max-width: 430px;
+  padding: 32px;
+  border-radius: 14px;
+  text-align: center;
+  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.18);
+  animation: modalSlideIn 0.2s ease;
+}
+
+.delete-modal-icon {
+  width: 55px;
+  height: 55px;
+  border-radius: 50%;
+  background: #fff1f0;
+  color: #dc3545;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 18px;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.delete-modal h3 {
+  font-size: 22px;
+  color: #222;
+  margin-bottom: 12px;
+}
+
+.delete-modal p {
+  font-size: 15px;
+  color: #555;
+  line-height: 1.6;
+  margin-bottom: 10px;
+}
+
+.delete-modal small {
+  display: block;
+  color: #888;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.delete-modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.delete-cancel-button,
+.delete-confirm-button {
+  padding: 11px 18px;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: 0.2s ease;
+}
+
+.delete-cancel-button {
+  background: #f0f0f0;
+  color: #444;
+}
+
+.delete-cancel-button:hover {
+  background: #e2e2e2;
+}
+
+.delete-confirm-button {
+  background: #dc3545;
+  color: #ffffff;
+}
+
+.delete-confirm-button:hover {
+  background: #bd2635;
+}
+
+.delete-cancel-button:disabled,
+.delete-confirm-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 480px) {
+  .delete-modal {
+    padding: 24px 18px;
+  }
+
+  .delete-modal-actions {
+    flex-direction: column;
+  }
+
+  .delete-modal-actions button {
+    width: 100%;
+  }
+}
+
+
+
+/* Edit Profile Header */
+.profile-page-header,
+.employer-profile-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+/* Remove default fieldset styling */
+.profile-fieldset {
+  border: none;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  width: 100%;
+}
+
+/* Read-only profile fields */
+.profile-fieldset:not(.editing) input:not([type="checkbox"]),
+.profile-fieldset:not(.editing) textarea,
+.profile-fieldset:not(.editing) select {
+  background: #f5f8f8;
+  color: #475569;
+  cursor: default;
+  border-color: #e2e8f0;
+}
+
+.profile-fieldset:not(.editing) .profile-add-button,
+.profile-fieldset:not(.editing) .profile-delete-button,
+.profile-fieldset:not(.editing) .profile-skill-input button,
+.profile-fieldset:not(.editing) .profile-resume-upload {
+  display: none;
+}
+
+/* Header action buttons */
+.profile-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.profile-edit-button,
+.profile-save-button,
+.profile-cancel-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 19px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.profile-edit-button {
+  background: #087f70;
+  color: #ffffff;
+  border: 1px solid #087f70;
+}
+
+.profile-edit-button:hover {
+  background: #06695d;
+}
+
+.profile-save-button {
+  background: #087f70;
+  color: #ffffff;
+  border: 1px solid #087f70;
+}
+
+.profile-save-button:hover {
+  background: #06695d;
+}
+
+.profile-cancel-button {
+  background: #ffffff;
+  color: #475569;
+  border: 1px solid #d5dce3;
+}
+
+.profile-cancel-button:hover {
+  background: #f1f5f9;
+}
+
+.profile-edit-button:disabled,
+.profile-save-button:disabled,
+.profile-cancel-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Bottom action area */
+.profile-submit-area,
+.profile-form-footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+  padding: 18px 0;
+}
+
+/* Input focus when editing */
+.profile-fieldset.editing input:focus,
+.profile-fieldset.editing textarea:focus,
+.profile-fieldset.editing select:focus {
+  outline: none;
+  border-color: #087f70;
+  box-shadow: 0 0 0 3px rgba(8, 127, 112, 0.10);
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .profile-page-header,
+  .employer-profile-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .profile-header-actions {
+    width: 100%;
+  }
+
+  .profile-header-actions button {
+    flex: 1;
+  }
+
+  .profile-submit-area,
+  .profile-form-footer {
+    flex-direction: column-reverse;
+  }
+
+  .profile-submit-area button,
+  .profile-form-footer button {
+    width: 100%;
+  }
+}
+/* Employer profile section spacing */
+.employer-profile-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  width: 100%;
+}
+
+.employer-profile-sections .profile-section {
+  width: 100%;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+/* Ensure fieldset does not interfere with spacing */
+.employer-profile .profile-fieldset {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  border: none;
+  padding: 0;
+  margin: 0;
 }

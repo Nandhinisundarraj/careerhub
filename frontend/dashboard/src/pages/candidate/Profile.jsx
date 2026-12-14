@@ -13,6 +13,10 @@ import {
   Trash2,
   Upload,
   X,
+  Pencil,
+  RotateCcw,
+  Eye,
+  Download,
 } from "lucide-react";
 
 import { useAuth } from "../../hooks/useAuth";
@@ -22,7 +26,7 @@ import "./Profile.css";
 function Profile() {
   const { user } = useAuth();
 
-  const [profile, setProfile] = useState({
+  const initialProfile = {
     name: user?.name || "",
     email: user?.email || "",
     phone: user?.phone || "",
@@ -32,45 +36,91 @@ function Profile() {
     website: user?.website || "",
     github: user?.github || "",
     linkedin: user?.linkedin || "",
-  });
+  };
 
+  const [profile, setProfile] = useState(initialProfile);
   const [education, setEducation] = useState([]);
   const [experiences, setExperiences] = useState([]);
   const [skills, setSkills] = useState(user?.skills || []);
   const [skillInput, setSkillInput] = useState("");
 
-  const [resume, setResume] = useState(null);
-  const [resumeUrl, setResumeUrl] = useState("");
+  const [resumes, setResumes] = useState([]);
   const [coverLetter, setCoverLetter] = useState("");
+  const [resumeFile, setResumeFile] = useState(null);
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploadingResume, setUploadingResume] = useState(false);
-  const [viewingResume, setViewingResume] = useState(false);
+  const [viewingResumeId, setViewingResumeId] = useState(null);
+  const [deletingResumeId, setDeletingResumeId] = useState(null);
+
+  const [isEditing, setIsEditing] = useState(false);
+  const [originalData, setOriginalData] = useState(null);
 
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  // Fetch candidate profile
+  // =====================================
+  // FETCH PROFILE AND RESUMES
+  // =====================================
+
+  const fetchResumes = async () => {
+    const response = await api.get("/profile/resumes");
+    setResumes(response.data.resumes || []);
+  };
+
   useEffect(() => {
     const fetchProfile = async () => {
       try {
         setLoading(true);
         setError("");
 
-        const response = await api.get("/profile");
-        const data = response.data.profile;
+        const [profileResult, resumeResult] = await Promise.allSettled([
+          api.get("/profile"),
+          api.get("/profile/resumes"),
+        ]);
 
-        if (data) {
-          setProfile((previous) => ({
-            ...previous,
-            ...data,
-            email: data.email || user?.email || "",
-          }));
+        if (profileResult.status === "fulfilled") {
+          const data = profileResult.value.data.profile;
 
-          setSkills(data.skills || []);
-          setCoverLetter(data.coverLetter || "");
-          setResumeUrl(data.resumeUrl || "");
+          if (data) {
+            const updatedProfile = {
+              ...initialProfile,
+              ...data,
+              email: data.email || user?.email || "",
+            };
+
+            const updatedEducation = data.education || [];
+            const updatedExperiences = data.experiences || [];
+            const updatedSkills = data.skills || [];
+            const updatedCoverLetter = data.coverLetter || "";
+
+            setProfile(updatedProfile);
+            setEducation(updatedEducation);
+            setExperiences(updatedExperiences);
+            setSkills(updatedSkills);
+            setCoverLetter(updatedCoverLetter);
+
+            setOriginalData({
+              profile: updatedProfile,
+              education: updatedEducation,
+              experiences: updatedExperiences,
+              skills: updatedSkills,
+              coverLetter: updatedCoverLetter,
+            });
+          }
+        } else {
+          throw profileResult.reason;
+        }
+
+        if (resumeResult.status === "fulfilled") {
+          setResumes(resumeResult.value.data.resumes || []);
+        } else {
+          console.error("Fetch resumes error:", resumeResult.reason);
+          setError(
+            resumeResult.reason.response?.data?.message ||
+              "Profile loaded, but resumes could not be fetched."
+          );
         }
       } catch (err) {
         setError(
@@ -83,20 +133,58 @@ function Profile() {
     };
 
     fetchProfile();
+    // initialProfile is derived from the authenticated user.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.email]);
 
-  // Handle profile input changes
-  const handleChange = (e) => {
-    setProfile({
-      ...profile,
-      [e.target.name]: e.target.value,
+  // =====================================
+  // EDIT PROFILE
+  // =====================================
+
+  const handleEdit = () => {
+    setOriginalData({
+      profile: { ...profile },
+      education: [...education],
+      experiences: [...experiences],
+      skills: [...skills],
+      coverLetter,
     });
+
+    setMessage("");
+    setError("");
+    setIsEditing(true);
   };
 
-  // Education
+  const handleCancel = () => {
+    if (originalData) {
+      setProfile(originalData.profile);
+      setEducation(originalData.education);
+      setExperiences(originalData.experiences);
+      setSkills(originalData.skills);
+      setCoverLetter(originalData.coverLetter);
+    }
+
+    setResumeFile(null);
+    setSkillInput("");
+    setError("");
+    setMessage("");
+    setIsEditing(false);
+  };
+
+  const handleChange = (e) => {
+    setProfile((previous) => ({
+      ...previous,
+      [e.target.name]: e.target.value,
+    }));
+  };
+
+  // =====================================
+  // EDUCATION
+  // =====================================
+
   const addEducation = () => {
-    setEducation([
-      ...education,
+    setEducation((previous) => [
+      ...previous,
       {
         institution: "",
         degree: "",
@@ -109,19 +197,26 @@ function Profile() {
   };
 
   const updateEducation = (index, field, value) => {
-    const updated = [...education];
-    updated[index][field] = value;
-    setEducation(updated);
+    setEducation((previous) =>
+      previous.map((item, i) =>
+        i === index ? { ...item, [field]: value } : item
+      )
+    );
   };
 
   const removeEducation = (index) => {
-    setEducation(education.filter((_, i) => i !== index));
+    setEducation((previous) =>
+      previous.filter((_, i) => i !== index)
+    );
   };
 
-  // Experience
+  // =====================================
+  // WORK EXPERIENCE
+  // =====================================
+
   const addExperience = () => {
-    setExperiences([
-      ...experiences,
+    setExperiences((previous) => [
+      ...previous,
       {
         jobTitle: "",
         companyName: "",
@@ -136,16 +231,23 @@ function Profile() {
   };
 
   const updateExperience = (index, field, value) => {
-    const updated = [...experiences];
-    updated[index][field] = value;
-    setExperiences(updated);
+    setExperiences((previous) =>
+      previous.map((item, i) =>
+        i === index ? { ...item, [field]: value } : item
+      )
+    );
   };
 
   const removeExperience = (index) => {
-    setExperiences(experiences.filter((_, i) => i !== index));
+    setExperiences((previous) =>
+      previous.filter((_, i) => i !== index)
+    );
   };
 
-  // Skills
+  // =====================================
+  // SKILLS
+  // =====================================
+
   const addSkill = () => {
     const newSkill = skillInput.trim();
 
@@ -156,18 +258,21 @@ function Profile() {
           skill.toLowerCase() === newSkill.toLowerCase()
       )
     ) {
-      setSkills([...skills, newSkill]);
+      setSkills((previous) => [...previous, newSkill]);
       setSkillInput("");
     }
   };
 
   const removeSkill = (skillToRemove) => {
-    setSkills(
-      skills.filter((skill) => skill !== skillToRemove)
+    setSkills((previous) =>
+      previous.filter((skill) => skill !== skillToRemove)
     );
   };
 
-  // Upload resume PDF
+  // =====================================
+  // UPLOAD MULTIPLE RESUMES
+  // =====================================
+
   const handleResumeChange = async (e) => {
     const file = e.target.files?.[0];
 
@@ -175,22 +280,24 @@ function Profile() {
 
     setError("");
     setMessage("");
+    setResumeFile(file);
 
-    // Validate PDF
-    if (file.type !== "application/pdf") {
+    if (
+      file.type !== "application/pdf" &&
+      !file.name.toLowerCase().endsWith(".pdf")
+    ) {
       setError("Please upload a PDF file.");
+      setResumeFile(null);
       e.target.value = "";
       return;
     }
 
-    // Validate file size (5 MB)
     if (file.size > 5 * 1024 * 1024) {
       setError("Resume size must be less than 5 MB.");
+      setResumeFile(null);
       e.target.value = "";
       return;
     }
-
-    setResume(file);
 
     try {
       setUploadingResume(true);
@@ -199,57 +306,60 @@ function Profile() {
       formData.append("resume", file);
 
       const response = await api.post(
-        "/profile/resume",
+        "/profile/resumes",
         formData
       );
 
-      setResumeUrl(response.data.resumeUrl || "");
+      await fetchResumes();
 
       setMessage(
-        response.data.message ||
-          "Resume uploaded successfully."
+        response.data.message || "Resume uploaded successfully."
       );
+
+      setResumeFile(null);
     } catch (err) {
       setError(
         err.response?.data?.message ||
           "Resume upload failed. Please try again."
       );
-
-      setResume(null);
-      e.target.value = "";
+      setResumeFile(null);
     } finally {
       setUploadingResume(false);
+      e.target.value = "";
     }
   };
 
-  // View saved resume
-  const handleViewResume = async () => {
+  // =====================================
+  // VIEW / DOWNLOAD RESUME
+  // =====================================
+
+  const handleViewResume = async (resumeId) => {
     let resumeWindow = null;
 
     try {
       setError("");
-      setMessage("");
-      setViewingResume(true);
+      setViewingResumeId(resumeId);
 
-      // Open a blank tab immediately to avoid popup blocking
+      // Open a tab immediately to avoid browser popup blocking.
       resumeWindow = window.open("about:blank", "_blank");
 
-      const response = await api.get("/profile/resume");
+      const response = await api.get(
+        `/profile/resumes/${resumeId}/view`
+      );
 
-      // Backend returns downloadUrl
-      const downloadUrl = response.data.downloadUrl;
+      const viewUrl = response.data.viewUrl;
 
-      if (!downloadUrl) {
+      if (!viewUrl) {
         resumeWindow?.close();
-        setError("Resume download URL not found.");
+        setError("Resume URL could not be generated.");
         return;
       }
 
       if (resumeWindow) {
-        resumeWindow.location.href = downloadUrl;
+        resumeWindow.location.href = viewUrl;
       } else {
         setError(
-          "Your browser blocked the new tab. Please allow pop-ups and try again."
+          "Your browser blocked the new tab. Please allow pop-ups."
         );
       }
     } catch (err) {
@@ -257,37 +367,54 @@ function Profile() {
 
       setError(
         err.response?.data?.message ||
-          "Unable to view your resume."
+          "Unable to open this resume."
       );
     } finally {
-      setViewingResume(false);
+      setViewingResumeId(null);
     }
   };
 
-  // Delete saved resume
-  const handleDeleteResume = async () => {
+  // =====================================
+  // DELETE RESUME
+  // =====================================
+
+  const handleDeleteResume = async (resumeId, resumeName) => {
+    const confirmed = window.confirm(
+      `Are you sure you want to delete "${resumeName}"?`
+    );
+
+    if (!confirmed) return;
+
     try {
       setError("");
       setMessage("");
+      setDeletingResumeId(resumeId);
 
-      const response = await api.delete("/profile/resume");
+      const response = await api.delete(
+        `/profile/resumes/${resumeId}`
+      );
 
-      setResume(null);
-      setResumeUrl("");
+      setResumes((previous) =>
+        previous.filter((resume) => resume.id !== resumeId)
+      );
 
       setMessage(
-        response.data.message ||
-          "Resume deleted successfully."
+        response.data.message || "Resume deleted successfully."
       );
     } catch (err) {
       setError(
         err.response?.data?.message ||
-          "Unable to delete resume."
+          "Unable to delete this resume."
       );
+    } finally {
+      setDeletingResumeId(null);
     }
   };
 
-  // Save profile details
+  // =====================================
+  // SAVE PROFILE
+  // =====================================
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -307,6 +434,16 @@ function Profile() {
         profileData
       );
 
+      setOriginalData({
+        profile: { ...profile },
+        education: [...education],
+        experiences: [...experiences],
+        skills: [...skills],
+        coverLetter,
+      });
+
+      setIsEditing(false);
+
       setMessage(
         response.data.message ||
           "Profile updated successfully."
@@ -321,48 +458,93 @@ function Profile() {
     }
   };
 
+  // =====================================
+  // LOADING
+  // =====================================
+
+  if (loading) {
+    return (
+      <div className="profile-loading">
+        Loading your profile...
+      </div>
+    );
+  }
+
+  // =====================================
+  // PROFILE UI
+  // =====================================
+
   return (
     <div className="candidate-dashboard profile-page">
+      <div className="profile-page-header">
+        <div className="dashboard-heading">
+          <h2>My Profile</h2>
+          <p>
+            Manage your personal information and professional details.
+          </p>
+        </div>
 
-      {/* Page Heading */}
-      <div className="dashboard-heading">
-        <h2>My Profile</h2>
-        <p>
-          Manage your personal information and professional details.
-        </p>
+        {!isEditing ? (
+          <button
+            type="button"
+            className="profile-edit-button"
+            onClick={handleEdit}
+          >
+            <Pencil size={17} />
+            Edit Profile
+          </button>
+        ) : (
+          <div className="profile-header-actions">
+            <button
+              type="button"
+              className="profile-cancel-button"
+              onClick={handleCancel}
+              disabled={saving || uploadingResume}
+            >
+              <RotateCcw size={16} />
+              Cancel
+            </button>
+
+            <button
+              type="submit"
+              form="candidate-profile-form"
+              className="profile-save-button"
+              disabled={saving || uploadingResume}
+            >
+              <Save size={17} />
+              {saving ? "Saving..." : "Save Changes"}
+            </button>
+          </div>
+        )}
       </div>
 
-      {/* Success Message */}
       {message && (
         <div className="profile-success-message" role="status">
           {message}
         </div>
       )}
 
-      {/* Error Message */}
       {error && (
         <div className="profile-error-message" role="alert">
           {error}
         </div>
       )}
 
-      {loading ? (
-        <p className="profile-loading">
-          Loading your profile...
-        </p>
-      ) : (
-        <form
-          onSubmit={handleSubmit}
-          className="profile-form"
+      <form
+        id="candidate-profile-form"
+        onSubmit={handleSubmit}
+        className="profile-form"
+      >
+        <fieldset
+          disabled={!isEditing}
+          className={`profile-fieldset ${isEditing ? "editing" : ""}`}
         >
-
-          {/* Personal Information */}
+          {/* PERSONAL INFORMATION */}
           <section className="profile-card">
             <div className="profile-section-heading">
               <div className="profile-section-icon">
                 <UserRound size={21} />
               </div>
-
               <div>
                 <h3>Personal Information</h3>
                 <p>Update your basic information.</p>
@@ -385,13 +567,10 @@ function Profile() {
                 Email Address
                 <input
                   type="email"
-                  name="email"
                   value={profile.email || ""}
                   readOnly
                 />
-                <small>
-                  Email is linked to your login account.
-                </small>
+                <small>Email is linked to your login account.</small>
               </label>
 
               <label>
@@ -420,7 +599,7 @@ function Profile() {
                   name="headline"
                   value={profile.headline || ""}
                   onChange={handleChange}
-                  placeholder="Example: Frontend Developer | React.js"
+                  placeholder="Frontend Developer | React.js"
                 />
               </label>
 
@@ -430,41 +609,33 @@ function Profile() {
                   name="bio"
                   value={profile.bio || ""}
                   onChange={handleChange}
-                  placeholder="Write a short introduction about yourself..."
+                  placeholder="Write a short introduction..."
                   rows="4"
                 />
               </label>
 
-              {/* Cover Letter */}
               <label className="profile-full-width">
                 Cover Letter
                 <textarea
-                  name="coverLetter"
                   value={coverLetter}
-                  onChange={(e) =>
-                    setCoverLetter(e.target.value)
-                  }
-                  placeholder="Write a cover letter introducing yourself, your skills, experience, and career goals..."
+                  onChange={(e) => setCoverLetter(e.target.value)}
+                  placeholder="Write your cover letter..."
                   rows="6"
                 />
-
                 <small>
-                  This cover letter will be pre-filled when you
-                  apply for jobs. You can edit it before submitting
-                  each application.
+                  This cover letter will be pre-filled when applying for jobs.
                 </small>
               </label>
             </div>
           </section>
 
-          {/* Education */}
+          {/* EDUCATION */}
           <section className="profile-card">
             <div className="profile-section-heading profile-heading-between">
               <div className="profile-heading-left">
                 <div className="profile-section-icon">
                   <GraduationCap size={21} />
                 </div>
-
                 <div>
                   <h3>Education</h3>
                   <p>Add your educational qualifications.</p>
@@ -488,13 +659,9 @@ function Profile() {
             )}
 
             {education.map((item, index) => (
-              <div
-                className="profile-repeat-item"
-                key={index}
-              >
+              <div className="profile-repeat-item" key={item.id || index}>
                 <div className="profile-repeat-heading">
                   <h4>Education {index + 1}</h4>
-
                   <button
                     type="button"
                     className="profile-delete-button"
@@ -509,15 +676,10 @@ function Profile() {
                   <label>
                     Institution
                     <input
-                      value={item.institution}
+                      value={item.institution || ""}
                       onChange={(e) =>
-                        updateEducation(
-                          index,
-                          "institution",
-                          e.target.value
-                        )
+                        updateEducation(index, "institution", e.target.value)
                       }
-                      placeholder="College or university"
                       required
                     />
                   </label>
@@ -525,15 +687,10 @@ function Profile() {
                   <label>
                     Degree
                     <input
-                      value={item.degree}
+                      value={item.degree || ""}
                       onChange={(e) =>
-                        updateEducation(
-                          index,
-                          "degree",
-                          e.target.value
-                        )
+                        updateEducation(index, "degree", e.target.value)
                       }
-                      placeholder="Example: B.Tech"
                       required
                     />
                   </label>
@@ -541,30 +698,20 @@ function Profile() {
                   <label>
                     Field of Study
                     <input
-                      value={item.fieldOfStudy}
+                      value={item.fieldOfStudy || ""}
                       onChange={(e) =>
-                        updateEducation(
-                          index,
-                          "fieldOfStudy",
-                          e.target.value
-                        )
+                        updateEducation(index, "fieldOfStudy", e.target.value)
                       }
-                      placeholder="Computer Science"
                     />
                   </label>
 
                   <label>
                     Grade
                     <input
-                      value={item.grade}
+                      value={item.grade || ""}
                       onChange={(e) =>
-                        updateEducation(
-                          index,
-                          "grade",
-                          e.target.value
-                        )
+                        updateEducation(index, "grade", e.target.value)
                       }
-                      placeholder="CGPA or percentage"
                     />
                   </label>
 
@@ -572,15 +719,10 @@ function Profile() {
                     Start Year
                     <input
                       type="number"
-                      value={item.startYear}
+                      value={item.startYear || ""}
                       onChange={(e) =>
-                        updateEducation(
-                          index,
-                          "startYear",
-                          e.target.value
-                        )
+                        updateEducation(index, "startYear", e.target.value)
                       }
-                      placeholder="2020"
                     />
                   </label>
 
@@ -588,15 +730,10 @@ function Profile() {
                     End Year
                     <input
                       type="number"
-                      value={item.endYear}
+                      value={item.endYear || ""}
                       onChange={(e) =>
-                        updateEducation(
-                          index,
-                          "endYear",
-                          e.target.value
-                        )
+                        updateEducation(index, "endYear", e.target.value)
                       }
-                      placeholder="2024"
                     />
                   </label>
                 </div>
@@ -604,19 +741,16 @@ function Profile() {
             ))}
           </section>
 
-          {/* Work Experience */}
+          {/* WORK EXPERIENCE */}
           <section className="profile-card">
             <div className="profile-section-heading profile-heading-between">
               <div className="profile-heading-left">
                 <div className="profile-section-icon">
                   <BriefcaseBusiness size={21} />
                 </div>
-
                 <div>
                   <h3>Work Experience</h3>
-                  <p>
-                    Add your previous or current work experience.
-                  </p>
+                  <p>Add your previous or current work experience.</p>
                 </div>
               </div>
 
@@ -637,13 +771,9 @@ function Profile() {
             )}
 
             {experiences.map((item, index) => (
-              <div
-                className="profile-repeat-item"
-                key={index}
-              >
+              <div className="profile-repeat-item" key={item.id || index}>
                 <div className="profile-repeat-heading">
                   <h4>Experience {index + 1}</h4>
-
                   <button
                     type="button"
                     className="profile-delete-button"
@@ -658,15 +788,10 @@ function Profile() {
                   <label>
                     Job Title
                     <input
-                      value={item.jobTitle}
+                      value={item.jobTitle || ""}
                       onChange={(e) =>
-                        updateExperience(
-                          index,
-                          "jobTitle",
-                          e.target.value
-                        )
+                        updateExperience(index, "jobTitle", e.target.value)
                       }
-                      placeholder="Example: Software Developer"
                       required
                     />
                   </label>
@@ -674,15 +799,10 @@ function Profile() {
                   <label>
                     Company Name
                     <input
-                      value={item.companyName}
+                      value={item.companyName || ""}
                       onChange={(e) =>
-                        updateExperience(
-                          index,
-                          "companyName",
-                          e.target.value
-                        )
+                        updateExperience(index, "companyName", e.target.value)
                       }
-                      placeholder="Enter company name"
                       required
                     />
                   </label>
@@ -690,13 +810,9 @@ function Profile() {
                   <label>
                     Employment Type
                     <select
-                      value={item.employmentType}
+                      value={item.employmentType || ""}
                       onChange={(e) =>
-                        updateExperience(
-                          index,
-                          "employmentType",
-                          e.target.value
-                        )
+                        updateExperience(index, "employmentType", e.target.value)
                       }
                     >
                       <option value="">Select type</option>
@@ -711,15 +827,10 @@ function Profile() {
                   <label>
                     Work Location
                     <input
-                      value={item.location}
+                      value={item.location || ""}
                       onChange={(e) =>
-                        updateExperience(
-                          index,
-                          "location",
-                          e.target.value
-                        )
+                        updateExperience(index, "location", e.target.value)
                       }
-                      placeholder="Enter work location"
                     />
                   </label>
 
@@ -727,13 +838,9 @@ function Profile() {
                     Start Date
                     <input
                       type="date"
-                      value={item.startDate}
+                      value={item.startDate ? item.startDate.slice(0, 10) : ""}
                       onChange={(e) =>
-                        updateExperience(
-                          index,
-                          "startDate",
-                          e.target.value
-                        )
+                        updateExperience(index, "startDate", e.target.value)
                       }
                       required
                     />
@@ -743,14 +850,10 @@ function Profile() {
                     End Date
                     <input
                       type="date"
-                      value={item.endDate}
+                      value={item.endDate ? item.endDate.slice(0, 10) : ""}
                       disabled={item.currentlyWorking}
                       onChange={(e) =>
-                        updateExperience(
-                          index,
-                          "endDate",
-                          e.target.value
-                        )
+                        updateExperience(index, "endDate", e.target.value)
                       }
                     />
                   </label>
@@ -758,7 +861,7 @@ function Profile() {
                   <label className="profile-checkbox-label profile-full-width">
                     <input
                       type="checkbox"
-                      checked={item.currentlyWorking}
+                      checked={Boolean(item.currentlyWorking)}
                       onChange={(e) =>
                         updateExperience(
                           index,
@@ -774,15 +877,10 @@ function Profile() {
                     Job Description
                     <textarea
                       rows="3"
-                      value={item.description}
+                      value={item.description || ""}
                       onChange={(e) =>
-                        updateExperience(
-                          index,
-                          "description",
-                          e.target.value
-                        )
+                        updateExperience(index, "description", e.target.value)
                       }
-                      placeholder="Describe your responsibilities and achievements..."
                     />
                   </label>
                 </div>
@@ -790,99 +888,15 @@ function Profile() {
             ))}
           </section>
 
-          {/* Resume */}
-          <section className="profile-card">
-            <div className="profile-section-heading">
-              <div className="profile-section-icon">
-                <FileText size={21} />
-              </div>
-
-              <div>
-                <h3>Resume</h3>
-                <p>
-                  Upload your latest resume in PDF format.
-                  Maximum 5 MB.
-                </p>
-              </div>
-            </div>
-
-            <label className="profile-resume-upload">
-              <Upload size={25} />
-              <span>Choose Resume PDF</span>
-              <small>Click to select a file</small>
-
-              <input
-                type="file"
-                accept=".pdf,application/pdf"
-                onChange={handleResumeChange}
-              />
-            </label>
-
-            {/* Uploading status */}
-            {uploadingResume && (
-              <p className="profile-upload-status">
-                Uploading resume...
-              </p>
-            )}
-
-            {/* Selected filename */}
-            {resume && (
-              <div className="profile-resume-file">
-                <FileText size={19} />
-
-                <span>{resume.name}</span>
-
-                <button
-                  type="button"
-                  onClick={handleDeleteResume}
-                  disabled={uploadingResume}
-                  aria-label="Delete uploaded resume"
-                >
-                  <X size={17} />
-                </button>
-              </div>
-            )}
-
-            {/* Previously saved resume */}
-            {!resume && resumeUrl && (
-              <div className="profile-resume-file">
-                <FileText size={19} />
-
-                <span>Resume uploaded successfully</span>
-
-                {/* View Resume Button */}
-                <button
-                  type="button"
-                  onClick={handleViewResume}
-                  disabled={viewingResume}
-                >
-                  {viewingResume ? "Opening..." : "View Resume"}
-                </button>
-
-                {/* Delete Resume Button */}
-                <button
-                  type="button"
-                  onClick={handleDeleteResume}
-                  aria-label="Delete saved resume"
-                >
-                  <Trash2 size={17} />
-                </button>
-              </div>
-            )}
-          </section>
-
-          {/* Professional Links */}
+          {/* PROFESSIONAL LINKS */}
           <section className="profile-card">
             <div className="profile-section-heading">
               <div className="profile-section-icon">
                 <Globe size={21} />
               </div>
-
               <div>
                 <h3>Professional Links</h3>
-                <p>
-                  Add your website and professional profiles.
-                </p>
+                <p>Add your website and professional profiles.</p>
               </div>
             </div>
 
@@ -891,7 +905,6 @@ function Profile() {
                 Personal Website
                 <div className="profile-input-with-icon">
                   <Globe size={18} />
-
                   <input
                     type="url"
                     name="website"
@@ -906,7 +919,6 @@ function Profile() {
                 GitHub
                 <div className="profile-input-with-icon">
                   <GitBranch size={18} />
-
                   <input
                     type="url"
                     name="github"
@@ -921,7 +933,6 @@ function Profile() {
                 LinkedIn
                 <div className="profile-input-with-icon">
                   <Link size={18} />
-
                   <input
                     type="url"
                     name="linkedin"
@@ -934,27 +945,22 @@ function Profile() {
             </div>
           </section>
 
-          {/* Skills */}
+          {/* SKILLS */}
           <section className="profile-card">
             <div className="profile-section-heading">
               <div className="profile-section-icon">
                 <BriefcaseBusiness size={21} />
               </div>
-
               <div>
                 <h3>Skills</h3>
-                <p>
-                  Add skills that describe your expertise.
-                </p>
+                <p>Add skills that describe your expertise.</p>
               </div>
             </div>
 
             <div className="profile-skill-input">
               <input
                 value={skillInput}
-                onChange={(e) =>
-                  setSkillInput(e.target.value)
-                }
+                onChange={(e) => setSkillInput(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
                     e.preventDefault();
@@ -964,10 +970,7 @@ function Profile() {
                 placeholder="Example: React, Node.js, PostgreSQL"
               />
 
-              <button
-                type="button"
-                onClick={addSkill}
-              >
+              <button type="button" onClick={addSkill}>
                 <Plus size={17} />
                 Add Skill
               </button>
@@ -980,7 +983,6 @@ function Profile() {
                   key={`${skill}-${index}`}
                 >
                   {skill}
-
                   <button
                     type="button"
                     onClick={() => removeSkill(skill)}
@@ -993,8 +995,119 @@ function Profile() {
             </div>
           </section>
 
-          {/* Save Changes */}
+          {/* MULTIPLE RESUMES */}
+          <section className="profile-card profile-resumes-card">
+            <div className="profile-section-heading">
+              <div className="profile-section-icon">
+                <FileText size={21} />
+              </div>
+              <div>
+                <h3>My Resumes</h3>
+                <p>
+                  Upload and manage multiple resumes in PDF format.
+                  Maximum file size: 5 MB.
+                </p>
+              </div>
+            </div>
+
+            <label className="profile-resume-upload">
+              <Upload size={25} />
+              <span>
+                {uploadingResume ? "Uploading Resume..." : "Upload New Resume"}
+              </span>
+              <small>Choose a PDF file from your device</small>
+              <input
+                type="file"
+                accept=".pdf,application/pdf"
+                onChange={handleResumeChange}
+                disabled={uploadingResume}
+              />
+            </label>
+
+            {uploadingResume && (
+              <p className="profile-upload-status">
+                Uploading {resumeFile?.name || "resume"}...
+              </p>
+            )}
+
+            {resumes.length === 0 ? (
+              <div className="profile-resume-empty">
+                <FileText size={30} />
+                <p>No resumes uploaded yet.</p>
+                <small>Upload a PDF resume to use when applying for jobs.</small>
+              </div>
+            ) : (
+              <div className="profile-resume-list">
+                {resumes.map((resume) => (
+                  <div className="profile-resume-item" key={resume.id}>
+                    <div className="profile-resume-info">
+                      <div className="profile-resume-icon">
+                        <FileText size={21} />
+                      </div>
+
+                      <div className="profile-resume-details">
+                        <strong>{resume.name}</strong>
+                        <small>
+                          Uploaded{" "}
+                          {resume.createdAt
+                            ? new Date(resume.createdAt).toLocaleDateString()
+                            : "Recently"}
+                        </small>
+                      </div>
+                    </div>
+
+                    <div className="profile-resume-actions">
+                      <button
+                        type="button"
+                        className="profile-resume-view-button"
+                        onClick={() => handleViewResume(resume.id)}
+                        disabled={viewingResumeId === resume.id}
+                      >
+                        <Eye size={16} />
+                        {viewingResumeId === resume.id
+                          ? "Opening..."
+                          : "View / Download"}
+                      </button>
+
+                      {isEditing && (
+                        <button
+                          type="button"
+                          className="profile-resume-delete-button"
+                          onClick={() =>
+                            handleDeleteResume(resume.id, resume.name)
+                          }
+                          disabled={deletingResumeId === resume.id}
+                          aria-label={`Delete ${resume.name}`}
+                        >
+                          <Trash2 size={17} />
+                          {deletingResumeId === resume.id
+                            ? "Deleting..."
+                            : "Delete"}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <p className="profile-resume-note">
+              Resumes already submitted with job applications cannot be deleted.
+            </p>
+          </section>
+        </fieldset>
+
+        {isEditing && (
           <div className="profile-submit-area">
+            <button
+              type="button"
+              className="profile-cancel-button"
+              onClick={handleCancel}
+              disabled={saving || uploadingResume}
+            >
+              Cancel
+            </button>
+
             <button
               type="submit"
               className="profile-save-button"
@@ -1004,9 +1117,8 @@ function Profile() {
               {saving ? "Saving..." : "Save Changes"}
             </button>
           </div>
-
-        </form>
-      )}
+        )}
+      </form>
     </div>
   );
 }

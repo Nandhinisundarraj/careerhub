@@ -1,5 +1,11 @@
+
+/* ========================================
+   PROFILE PAGE
+======================================== */
+
 .profile-page {
   width: 100%;
+  min-width: 0;
 }
 
 .profile-form {
@@ -8,11 +14,66 @@
   gap: 20px;
 }
 
+/* ========================================
+   PROFILE HEADER
+======================================== */
+
+.profile-page-header,
+.employer-profile-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.profile-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ========================================
+   PROFILE SECTION GRID
+======================================== */
+
+.profile-fieldset {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: none;
+  box-sizing: border-box;
+}
+
+/* Every section has equal grid placement */
+.profile-fieldset > .profile-card {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+/* Do not make Personal Information full width */
+.profile-fieldset > .profile-card:first-child {
+  grid-column: auto;
+}
+
+/* ========================================
+   PROFILE CARDS
+======================================== */
+
 .profile-card {
   background: #ffffff;
   border: 1px solid #e5eaf0;
   border-radius: 12px;
   padding: 24px;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .profile-section-heading,
@@ -54,10 +115,15 @@
   color: #64748b;
 }
 
+/* ========================================
+   FORM GRID INSIDE EACH SECTION
+======================================== */
+
 .profile-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 19px;
+  width: 100%;
 }
 
 .profile-grid label {
@@ -72,6 +138,10 @@
 .profile-full-width {
   grid-column: 1 / -1;
 }
+
+/* ========================================
+   INPUTS
+======================================== */
 
 .profile-grid input,
 .profile-grid textarea,
@@ -114,6 +184,44 @@
   font-weight: 400;
 }
 
+/* Read-only profile fields */
+.profile-fieldset:not(.editing) input:not([type="checkbox"]),
+.profile-fieldset:not(.editing) textarea,
+.profile-fieldset:not(.editing) select {
+  background: #f5f8f8;
+  color: #475569;
+  cursor: default;
+  border-color: #e2e8f0;
+}
+
+/* ========================================
+   INPUT WITH ICON
+======================================== */
+
+.profile-input-with-icon {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 12px;
+  border: 1px solid #dce3eb;
+  border-radius: 7px;
+  color: #94a3b8;
+}
+
+.profile-input-with-icon:focus-within {
+  border-color: #087f70;
+  box-shadow: 0 0 0 3px rgba(8, 127, 112, 0.09);
+}
+
+.profile-input-with-icon input {
+  border: none;
+  box-shadow: none !important;
+}
+
+/* ========================================
+   ADD BUTTONS
+======================================== */
+
 .profile-add-button,
 .profile-skill-input button {
   display: inline-flex;
@@ -132,10 +240,21 @@
 }
 
 .profile-add-button:hover,
-.profile-skill-input button:hover,
-.profile-save-button:hover {
+.profile-skill-input button:hover {
   background: #06665b;
 }
+
+/* Hide editing controls in read-only mode */
+.profile-fieldset:not(.editing) .profile-add-button,
+.profile-fieldset:not(.editing) .profile-delete-button,
+.profile-fieldset:not(.editing) .profile-skill-input button,
+.profile-fieldset:not(.editing) .profile-resume-upload {
+  display: none;
+}
+
+/* ========================================
+   EMPTY STATE
+======================================== */
 
 .profile-empty-text {
   margin: 0;
@@ -146,6 +265,10 @@
   color: #94a3b8;
   font-size: 13px;
 }
+
+/* ========================================
+   EDUCATION AND EXPERIENCE
+======================================== */
 
 .profile-repeat-item {
   padding: 19px;
@@ -198,80 +321,9 @@
   accent-color: #087f70;
 }
 
-.profile-resume-upload {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 27px;
-  border: 1px dashed #b8c9d5;
-  border-radius: 9px;
-  background: #f8fafc;
-  color: #087f70;
-  cursor: pointer;
-}
-
-.profile-resume-upload span {
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.profile-resume-upload small {
-  color: #94a3b8;
-  font-size: 12px;
-}
-
-.profile-resume-upload input {
-  display: none;
-}
-
-.profile-resume-file {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 14px;
-  padding: 12px;
-  border: 1px solid #dce3eb;
-  border-radius: 8px;
-  color: #087f70;
-}
-
-.profile-resume-file span {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
-  color: #334155;
-  font-size: 13px;
-}
-
-.profile-resume-file button {
-  display: flex;
-  border: none;
-  background: transparent;
-  color: #e11d48;
-  cursor: pointer;
-}
-
-.profile-input-with-icon {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding-left: 12px;
-  border: 1px solid #dce3eb;
-  border-radius: 7px;
-  color: #94a3b8;
-}
-
-.profile-input-with-icon:focus-within {
-  border-color: #087f70;
-  box-shadow: 0 0 0 3px rgba(8, 127, 112, 0.09);
-}
-
-.profile-input-with-icon input {
-  border: none;
-  box-shadow: none !important;
-}
+/* ========================================
+   SKILLS
+======================================== */
 
 .profile-skill-input {
   display: flex;
@@ -311,28 +363,200 @@
   cursor: pointer;
 }
 
-.profile-submit-area {
-  display: flex;
-  justify-content: flex-end;
-  padding-bottom: 15px;
-}
+/* ========================================
+   RESUME UPLOAD
+======================================== */
 
-.profile-save-button {
-  display: inline-flex;
+.profile-resume-upload {
+  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 9px;
-  padding: 12px 21px;
-  border: none;
-  border-radius: 7px;
-  background: #087f70;
-  color: #ffffff;
-  font-size: 13px;
+  gap: 8px;
+  padding: 25px;
+  border: 2px dashed #cbd5e1;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #087f70;
+  cursor: pointer;
+  text-align: center;
+}
+
+.profile-resume-upload:hover {
+  border-color: #087f70;
+  background: #e8f5f2;
+}
+
+.profile-resume-upload span {
+  font-size: 14px;
   font-weight: 600;
+}
+
+.profile-resume-upload small {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.profile-resume-upload input {
+  display: none;
+}
+
+.profile-resume-file {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  margin-top: 15px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #f8fafc;
+  color: #087f70;
+}
+
+.profile-resume-file span {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  color: #334155;
+  overflow-wrap: anywhere;
+}
+
+.profile-resume-file button {
+  display: flex;
+  border: none;
+  background: transparent;
+  color: #dc2626;
   cursor: pointer;
 }
 
+.profile-resume-file button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.profile-upload-status {
+  margin-top: 12px;
+  color: #087f70;
+  font-size: 14px;
+}
+
+/* ========================================
+   SUCCESS AND ERROR MESSAGES
+======================================== */
+
+.profile-success-message {
+  padding: 12px 15px;
+  margin-bottom: 15px;
+  border-radius: 8px;
+  background: #dcfce7;
+  color: #166534;
+}
+
+.profile-error-message {
+  padding: 12px 15px;
+  margin-bottom: 15px;
+  border-radius: 8px;
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+/* ========================================
+   EDIT / SAVE / CANCEL BUTTONS
+======================================== */
+
+.profile-edit-button,
+.profile-save-button,
+.profile-cancel-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 19px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.profile-edit-button {
+  background: #087f70;
+  color: #ffffff;
+  border: 1px solid #087f70;
+}
+
+.profile-edit-button:hover {
+  background: #06695d;
+}
+
+.profile-save-button {
+  background: #087f70;
+  color: #ffffff;
+  border: 1px solid #087f70;
+}
+
+.profile-save-button:hover {
+  background: #06665b;
+}
+
+.profile-cancel-button {
+  background: #ffffff;
+  color: #475569;
+  border: 1px solid #d5dce3;
+}
+
+.profile-cancel-button:hover {
+  background: #f1f5f9;
+}
+
+.profile-edit-button:disabled,
+.profile-save-button:disabled,
+.profile-cancel-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ========================================
+   BOTTOM ACTION AREA
+======================================== */
+
+.profile-submit-area,
+.profile-form-footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+  padding: 18px 0;
+}
+
+/* ========================================
+   EDIT MODE FOCUS
+======================================== */
+
+.profile-fieldset.editing input:focus,
+.profile-fieldset.editing textarea:focus,
+.profile-fieldset.editing select:focus {
+  outline: none;
+  border-color: #087f70;
+  box-shadow: 0 0 0 3px rgba(8, 127, 112, 0.10);
+}
+
+/* ========================================
+   TABLET AND MOBILE RESPONSIVE
+======================================== */
+
+@media (max-width: 900px) {
+  .profile-fieldset {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 650px) {
+  .profile-fieldset {
+    grid-template-columns: 1fr;
+  }
+
   .profile-card {
     padding: 17px;
   }
@@ -361,79 +585,234 @@
   .profile-skill-input button {
     align-self: flex-start;
   }
+
+  .profile-page-header,
+  .employer-profile-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .profile-header-actions {
+    width: 100%;
+  }
+
+  .profile-header-actions button {
+    flex: 1;
+  }
+
+  .profile-submit-area,
+  .profile-form-footer {
+    flex-direction: column-reverse;
+  }
+
+  .profile-submit-area button,
+  .profile-form-footer button {
+    width: 100%;
+  }
+}
+/* ========================================
+   FULL-WIDTH PROFILE CONTENT
+======================================== */
+
+.profile-page {
+  display: block;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
-.profile-resume-upload {
+.profile-form {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.profile-fieldset {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  box-sizing: border-box;
+  gap: 20px;
+}
+
+.profile-fieldset > .profile-card {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* Make sure the parent content area allows full width */
+.profile-page,
+.profile-page * {
+  box-sizing: border-box;
+}
+
+@media (max-width: 650px) {
+  .profile-fieldset {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* ========================================
+   MULTIPLE RESUMES
+======================================== */
+
+.profile-resumes-card {
+  min-width: 0;
+}
+
+.profile-resume-list {
   display: flex;
   flex-direction: column;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.profile-resume-item {
+  display: flex;
+  justify-content: space-between;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 25px;
-  border: 2px dashed #cbd5e1;
-  border-radius: 10px;
-  background: #f8fafc;
-  cursor: pointer;
-  text-align: center;
+  gap: 16px;
+  padding: 15px;
+  border: 1px solid #e5eaf0;
+  border-radius: 9px;
+  background: #fbfdfc;
+  min-width: 0;
 }
 
-.profile-resume-upload input {
-  display: none;
-}
-
-.profile-resume-upload:hover {
-  border-color: #2563eb;
-  background: #eff6ff;
-}
-
-.profile-resume-file {
+.profile-resume-info {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px 16px;
-  margin-top: 15px;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
-  background: #f8fafc;
-}
-
-.profile-resume-file span {
+  min-width: 0;
   flex: 1;
-  font-size: 14px;
-  color: #334155;
-  word-break: break-word;
 }
 
-.profile-resume-file button {
-  border: none;
-  background: transparent;
-  color: #dc2626;
+.profile-resume-icon {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e8f5f2;
+  color: #087f70;
+  border-radius: 8px;
+}
+
+.profile-resume-details {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.profile-resume-details strong {
+  color: #263d3a;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.profile-resume-details small {
+  color: #77938b;
+  font-size: 12px;
+}
+
+.profile-resume-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+.profile-resume-view-button,
+.profile-resume-delete-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 12px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
   cursor: pointer;
+  white-space: nowrap;
 }
 
-.profile-resume-file button:disabled {
+.profile-resume-view-button {
+  border: 1px solid #087f70;
+  background: #e8f5f2;
+  color: #087f70;
+}
+
+.profile-resume-view-button:hover {
+  background: #d6eee8;
+}
+
+.profile-resume-delete-button {
+  border: 1px solid #fecaca;
+  background: #fff1f2;
+  color: #dc2626;
+}
+
+.profile-resume-delete-button:hover {
+  background: #ffe4e6;
+}
+
+.profile-resume-view-button:disabled,
+.profile-resume-delete-button:disabled {
+  opacity: 0.6;
   cursor: not-allowed;
-  opacity: 0.5;
 }
 
-.profile-upload-status {
-  margin-top: 12px;
-  color: #2563eb;
+.profile-resume-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  padding: 28px 15px;
+  margin-top: 18px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 9px;
+  color: #087f70;
+  text-align: center;
+}
+
+.profile-resume-empty p {
+  color: #334155;
   font-size: 14px;
+  font-weight: 600;
 }
 
-.profile-success-message {
-  padding: 12px 15px;
-  margin-bottom: 15px;
-  border-radius: 8px;
-  background: #dcfce7;
-  color: #166534;
+.profile-resume-empty small {
+  color: #94a3b8;
+  font-size: 12px;
 }
 
-.profile-error-message {
-  padding: 12px 15px;
-  margin-bottom: 15px;
-  border-radius: 8px;
-  background: #fee2e2;
-  color: #991b1b;
+.profile-resume-note {
+  margin-top: 15px;
+  color: #77938b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (max-width: 650px) {
+  .profile-resume-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .profile-resume-actions {
+    width: 100%;
+  }
+
+  .profile-resume-actions button {
+    flex: 1;
+  }
 }

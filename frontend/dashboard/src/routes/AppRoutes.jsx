@@ -13,6 +13,7 @@ import FindJobs from "../pages/candidate/FindJobs";
 import MyApplications from "../pages/candidate/MyApplications";
 import SavedJobs from "../pages/candidate/SavedJobs";
 import Profile from "../pages/candidate/Profile";
+import JobDetails from "../pages/candidate/JobDetails";
 
 // Employer pages
 import EmployerLayout from "../layouts/EmployerLayout";
@@ -46,6 +47,7 @@ function AppRoutes() {
           <Route path="/candidate" element={<CandidateLayout />}>
             <Route index element={<Dashboard />} />
             <Route path="jobs" element={<FindJobs />} />
+            <Route path="jobs/:jobId" element={<JobDetails />} />
             <Route path="applications" element={<MyApplications />} />
             <Route path="saved-jobs" element={<SavedJobs />} />
             <Route path="profile" element={<Profile />} />

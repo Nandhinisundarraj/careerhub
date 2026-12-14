@@ -10,13 +10,17 @@ import {
   LoaderCircle,
   X,
   Bookmark,
+  Eye,
 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 import api from "../../api/axios";
 import ApplyJob from "./ApplyJob";
 import "./FindJobs.css";
 
 function FindJobs() {
+  const navigate = useNavigate();
+
   const [searchTerm, setSearchTerm] = useState("");
   const [location, setLocation] = useState("");
   const [jobType, setJobType] = useState("");
@@ -34,12 +38,14 @@ function FindJobs() {
     totalPages: 1,
   });
 
-  const [appliedJobs, setAppliedJobs] = useState([]);
   const [savedJobs, setSavedJobs] = useState([]);
   const [savingJobIds, setSavingJobIds] = useState([]);
   const [saveMessage, setSaveMessage] = useState("");
 
-  const [applyMessage, setApplyMessage] = useState("");
+  // Applied jobs
+  const [appliedJobIds, setAppliedJobIds] = useState([]);
+
+  // Selected job for Apply modal
   const [selectedJob, setSelectedJob] = useState(null);
 
   // Fetch jobs
@@ -81,9 +87,7 @@ function FindJobs() {
             "Unable to load jobs. Please try again."
         );
       } finally {
-        if (!ignore) {
-          setLoading(false);
-        }
+        if (!ignore) setLoading(false);
       }
     }, 350);
 
@@ -93,37 +97,7 @@ function FindJobs() {
     };
   }, [searchTerm, location, jobType, page, refreshKey]);
 
-  // Fetch previously applied jobs
-  useEffect(() => {
-    let ignore = false;
-
-    const fetchAppliedJobs = async () => {
-      try {
-        const response = await api.get("/applications/my");
-
-        if (ignore) return;
-
-        const applicationList = response.data.data || [];
-
-        const appliedJobIds = applicationList
-          .map((application) => String(application.jobId))
-          .filter((id) => id !== "undefined" && id !== "null");
-
-        setAppliedJobs(appliedJobIds);
-      } catch (err) {
-        if (ignore) return;
-        console.error("Failed to fetch applied jobs:", err);
-      }
-    };
-
-    fetchAppliedJobs();
-
-    return () => {
-      ignore = true;
-    };
-  }, []);
-
-  // Fetch previously saved jobs
+  // Fetch saved jobs
   useEffect(() => {
     let ignore = false;
 
@@ -141,8 +115,9 @@ function FindJobs() {
 
         setSavedJobs(savedJobIds);
       } catch (err) {
-        if (ignore) return;
-        console.error("Failed to fetch saved jobs:", err);
+        if (!ignore) {
+          console.error("Failed to fetch saved jobs:", err);
+        }
       }
     };
 
@@ -153,8 +128,49 @@ function FindJobs() {
     };
   }, []);
 
+  // Fetch already applied jobs
+  useEffect(() => {
+    let ignore = false;
+
+    const fetchAppliedJobs = async () => {
+      try {
+        const response = await api.get("/applications/my");
+
+        if (ignore) return;
+
+        const applications = response.data.data || [];
+
+        const appliedIds = applications
+          .map((application) => {
+            return application.jobId || application.job?.id;
+          })
+          .filter(Boolean)
+          .map(String);
+
+        setAppliedJobIds(appliedIds);
+      } catch (err) {
+        if (!ignore) {
+          console.error("Failed to fetch applied jobs:", err);
+        }
+      }
+    };
+
+    fetchAppliedJobs();
+
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
+  // Navigate to job details
+  const handleJobClick = (job) => {
+    navigate(`/candidate/jobs/${job.id}`);
+  };
+
   // Save or remove a job
-  const handleSaveJob = async (job) => {
+  const handleSaveJob = async (e, job) => {
+    e.stopPropagation();
+
     const jobId = String(job.id);
 
     if (savingJobIds.includes(jobId)) return;
@@ -196,26 +212,29 @@ function FindJobs() {
     }
   };
 
-  // Open application modal
-  const handleApply = (job) => {
-    setApplyMessage("");
+  // Open Apply Job modal
+  const handleApplyJob = (e, job) => {
+    e.stopPropagation();
+
+    if (appliedJobIds.includes(String(job.id))) return;
+
     setSelectedJob(job);
   };
 
-  // Successful application
-  const handleApplySuccess = (message) => {
+  // After successful application
+  const handleApplySuccess = (successMessage) => {
     if (selectedJob) {
-      setAppliedJobs((previous) => {
-        const jobId = String(selectedJob.id);
-
-        return previous.includes(jobId)
+      setAppliedJobIds((previous) =>
+        previous.includes(String(selectedJob.id))
           ? previous
-          : [...previous, jobId];
-      });
+          : [...previous, String(selectedJob.id)]
+      );
     }
 
-    setApplyMessage(message);
     setSelectedJob(null);
+    setSaveMessage(
+      successMessage || "Application submitted successfully!"
+    );
   };
 
   // Clear filters
@@ -224,7 +243,7 @@ function FindJobs() {
     setLocation("");
     setJobType("");
     setPage(1);
-    setApplyMessage("");
+    setSaveMessage("");
   };
 
   // Format salary
@@ -240,9 +259,7 @@ function FindJobs() {
       return `${formatAmount(min)} - ${formatAmount(max)}`;
     }
 
-    if (min != null) {
-      return `From ${formatAmount(min)}`;
-    }
+    if (min != null) return `From ${formatAmount(min)}`;
 
     return `Up to ${formatAmount(max)}`;
   };
@@ -366,7 +383,7 @@ function FindJobs() {
         </div>
       </div>
 
-      {/* Save Job Message */}
+      {/* Save / Apply Message */}
       {saveMessage && (
         <div className="apply-message" role="status">
           {saveMessage}
@@ -374,21 +391,6 @@ function FindJobs() {
           <button
             type="button"
             onClick={() => setSaveMessage("")}
-            aria-label="Close message"
-          >
-            <X size={16} />
-          </button>
-        </div>
-      )}
-
-      {/* Application Message */}
-      {applyMessage && (
-        <div className="apply-message" role="status">
-          {applyMessage}
-
-          <button
-            type="button"
-            onClick={() => setApplyMessage("")}
             aria-label="Close message"
           >
             <X size={16} />
@@ -413,7 +415,9 @@ function FindJobs() {
 
           <button
             type="button"
-            onClick={() => setRefreshKey((current) => current + 1)}
+            onClick={() =>
+              setRefreshKey((current) => current + 1)
+            }
           >
             Try Again
           </button>
@@ -425,12 +429,24 @@ function FindJobs() {
         <div className="jobs-list">
           {jobs.map((job) => {
             const jobId = String(job.id);
-            const isApplied = appliedJobs.includes(jobId);
             const isSaved = savedJobs.includes(jobId);
             const isSaving = savingJobIds.includes(jobId);
+            const isApplied = appliedJobIds.includes(jobId);
 
             return (
-              <article className="job-card" key={job.id}>
+              <article
+                className="job-card clickable-job-card"
+                key={job.id}
+                role="link"
+                tabIndex={0}
+                onClick={() => handleJobClick(job)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    handleJobClick(job);
+                  }
+                }}
+              >
                 <div className="job-card-top">
                   <div className="company-logo">
                     <Building2 size={25} />
@@ -448,20 +464,15 @@ function FindJobs() {
                     {formatJobType(job.type)}
                   </span>
 
-                  {/* Save Job Button */}
                   <button
                     type="button"
                     className={`save-job-btn ${
                       isSaved ? "saved" : ""
                     }`}
-                    onClick={() => handleSaveJob(job)}
+                    onClick={(e) => handleSaveJob(e, job)}
                     disabled={isSaving}
-                    title={
-                      isSaved ? "Remove saved job" : "Save job"
-                    }
-                    aria-label={
-                      isSaved ? "Remove saved job" : "Save job"
-                    }
+                    title={isSaved ? "Remove saved job" : "Save job"}
+                    aria-label={isSaved ? "Remove saved job" : "Save job"}
                   >
                     {isSaving ? (
                       <LoaderCircle
@@ -484,7 +495,7 @@ function FindJobs() {
                 <div className="job-meta">
                   <span>
                     <MapPin size={16} />
-                    {job.location}
+                    {job.location || "Location not specified"}
                   </span>
 
                   <span>
@@ -516,16 +527,34 @@ function FindJobs() {
                     {job._count?.applications ?? 0} applicants
                   </span>
 
-                  <button
-                    type="button"
-                    className={`apply-job-btn ${
-                      isApplied ? "applied" : ""
-                    }`}
-                    onClick={() => handleApply(job)}
-                    disabled={isApplied}
-                  >
-                    {isApplied ? "Applied" : "Apply Now"}
-                  </button>
+                  <div className="job-card-actions">
+                    {isApplied ? (
+                      <span className="applied-status">
+                        <span className="applied-status-dot" />
+                        Applied
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        className="apply-job-btn"
+                        onClick={(e) => handleApplyJob(e, job)}
+                      >
+                        Apply Now
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      className="view-job-btn"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleJobClick(job);
+                      }}
+                    >
+                      <Eye size={16} />
+                      View Details
+                    </button>
+                  </div>
                 </div>
               </article>
             );
@@ -540,8 +569,8 @@ function FindJobs() {
           <h3>No jobs found</h3>
 
           <p>
-            We couldn't find jobs matching your search. Try another keyword
-            or change your filters.
+            We couldn't find jobs matching your search. Try another
+            keyword or change your filters.
           </p>
 
           <button type="button" onClick={clearFilters}>

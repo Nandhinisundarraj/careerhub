@@ -15,6 +15,7 @@ function EmployerJobs() {
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState(null);
   const [toast, setToast] = useState("");
   const [toastType, setToastType] = useState("success");
 
@@ -106,13 +107,22 @@ function EmployerJobs() {
     }
   };
 
-  // Delete job
-  const handleDelete = async (jobId) => {
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this job?"
-    );
+  // Open custom delete confirmation
+  const handleDeleteClick = (job) => {
+    setDeleteTarget(job);
+  };
 
-    if (!confirmed) return;
+  // Cancel deletion
+  const handleCancelDelete = () => {
+    if (actionLoading) return;
+    setDeleteTarget(null);
+  };
+
+  // Confirm and delete job
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+
+    const jobId = deleteTarget.id;
 
     try {
       setActionLoading(jobId);
@@ -123,6 +133,7 @@ function EmployerJobs() {
         previousJobs.filter((job) => job.id !== jobId)
       );
 
+      setDeleteTarget(null);
       showToast("Job deleted successfully!");
     } catch (err) {
       console.error("Delete job error:", err);
@@ -231,13 +242,59 @@ function EmployerJobs() {
                 <button
                   className="delete-job-button"
                   disabled={actionLoading === job.id}
-                  onClick={() => handleDelete(job.id)}
+                  onClick={() => handleDeleteClick(job)}
                 >
                   Delete
                 </button>
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {/* Custom Delete Confirmation Modal */}
+      {deleteTarget && (
+        <div
+          className="delete-modal-overlay"
+          onClick={handleCancelDelete}
+        >
+          <div
+            className="delete-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="delete-modal-icon">
+              <span>!</span>
+            </div>
+
+            <h3>Delete Job?</h3>
+
+            <p>
+              Are you sure you want to permanently delete
+              <strong> "{deleteTarget.title}"</strong>?
+            </p>
+
+    
+
+            <div className="delete-modal-actions">
+              <button
+                className="delete-cancel-button"
+                onClick={handleCancelDelete}
+                disabled={!!actionLoading}
+              >
+                Cancel
+              </button>
+
+              <button
+                className="delete-confirm-button"
+                onClick={handleConfirmDelete}
+                disabled={!!actionLoading}
+              >
+                {actionLoading === deleteTarget.id
+                  ? "Deleting..."
+                  : "Delete Permanently"}
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

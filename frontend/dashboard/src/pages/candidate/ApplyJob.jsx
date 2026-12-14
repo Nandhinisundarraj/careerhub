@@ -7,7 +7,8 @@ import "./ApplyJob.css";
 
 function ApplyJob({ job, onClose, onSuccess }) {
   const [coverLetter, setCoverLetter] = useState("");
-  const [resumeLink, setResumeLink] = useState("");
+  const [resumes, setResumes] = useState([]);
+  const [resumeId, setResumeId] = useState("");
   const [loadingProfile, setLoadingProfile] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -15,29 +16,43 @@ function ApplyJob({ job, onClose, onSuccess }) {
   useEffect(() => {
     let ignore = false;
 
-    const fetchProfile = async () => {
+    const fetchApplicationDetails = async () => {
       try {
-        const response = await api.get("/profile");
+        const [profileResponse, resumesResponse] = await Promise.all([
+          api.get("/profile"),
+          api.get("/profile/resumes"),
+        ]);
 
         if (ignore) return;
 
-        const profile = response.data.profile;
+        const profile = profileResponse.data.profile;
+        const resumeData =
+          resumesResponse.data.resumes ||
+          resumesResponse.data.data ||
+          [];
 
         setCoverLetter(profile?.coverLetter || "");
-        setResumeLink(profile?.resumeUrl || "");
+        setResumes(Array.isArray(resumeData) ? resumeData : []);
+
+        // Select the first uploaded resume by default.
+        if (resumeData.length > 0) {
+          setResumeId(resumeData[0].id);
+        }
       } catch (err) {
         if (!ignore) {
           setError(
             err.response?.data?.message ||
-              "Unable to load your profile. You can enter your details below."
+              "Unable to load your profile and resumes. Please try again."
           );
         }
       } finally {
-        if (!ignore) setLoadingProfile(false);
+        if (!ignore) {
+          setLoadingProfile(false);
+        }
       }
     };
 
-    fetchProfile();
+    fetchApplicationDetails();
 
     return () => {
       ignore = true;
@@ -48,13 +63,13 @@ function ApplyJob({ job, onClose, onSuccess }) {
     e.preventDefault();
     setError("");
 
-    if (!coverLetter.trim()) {
-      setError("Please enter your cover letter.");
+    if (!resumeId) {
+      setError("Please select a resume before applying.");
       return;
     }
 
-    if (!resumeLink.trim()) {
-      setError("Please provide your resume URL.");
+    if (!coverLetter.trim()) {
+      setError("Please enter your cover letter.");
       return;
     }
 
@@ -63,10 +78,12 @@ function ApplyJob({ job, onClose, onSuccess }) {
 
       const response = await applyForJob(job.id, {
         coverLetter: coverLetter.trim(),
-        resumeLink: resumeLink.trim(),
+        resumeId,
       });
 
-      onSuccess(response.message || "Application submitted successfully!");
+      onSuccess(
+        response.message || "Application submitted successfully!"
+      );
     } catch (err) {
       setError(
         err.response?.data?.message ||
@@ -89,7 +106,9 @@ function ApplyJob({ job, onClose, onSuccess }) {
         <div className="apply-modal-header">
           <div>
             <h2 id="apply-modal-title">Apply for this Job</h2>
-            <p>{job.title} · {job.company?.name || "Company"}</p>
+            <p>
+              {job.title} · {job.company?.name || "Company"}
+            </p>
           </div>
 
           <button
@@ -105,12 +124,51 @@ function ApplyJob({ job, onClose, onSuccess }) {
         {loadingProfile ? (
           <div className="apply-profile-loading">
             <LoaderCircle className="loading-spinner" size={25} />
-            <p>Loading your profile...</p>
+            <p>Loading your profile and resumes...</p>
           </div>
         ) : (
           <form onSubmit={handleSubmit}>
             <div className="apply-form-group">
-              <label htmlFor="coverLetter">Cover Letter</label>
+              <label htmlFor="resumeId">Select Resume *</label>
+
+              <div className="resume-input-wrapper">
+                <FileText size={18} />
+
+                <select
+                  id="resumeId"
+                  value={resumeId}
+                  onChange={(e) => setResumeId(e.target.value)}
+                  required
+                  disabled={resumes.length === 0}
+                >
+                  <option value="">
+                    {resumes.length === 0
+                      ? "No resumes uploaded"
+                      : "Choose your resume"}
+                  </option>
+
+                  {resumes.map((resume) => (
+                    <option key={resume.id} value={resume.id}>
+                      {resume.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <small>
+                Select the resume you want to send to this employer.
+              </small>
+
+              {resumes.length === 0 && (
+                <small className="apply-resume-warning">
+                  Please upload a resume in My Profile before applying.
+                </small>
+              )}
+            </div>
+
+            <div className="apply-form-group">
+              <label htmlFor="coverLetter">Cover Letter *</label>
+
               <textarea
                 id="coverLetter"
                 rows="7"
@@ -119,24 +177,6 @@ function ApplyJob({ job, onClose, onSuccess }) {
                 placeholder="Write why you are interested in this position..."
                 required
               />
-            </div>
-
-            <div className="apply-form-group">
-              <label htmlFor="resumeLink">Resume URL</label>
-              <div className="resume-input-wrapper">
-                <FileText size={18} />
-                <input
-                  id="resumeLink"
-                  type="url"
-                  value={resumeLink}
-                  onChange={(e) => setResumeLink(e.target.value)}
-                  placeholder="https://example.com/my-resume.pdf"
-                  required
-                />
-              </div>
-              <small>
-                Your saved resume URL is pre-filled when available.
-              </small>
             </div>
 
             {error && (
@@ -158,7 +198,11 @@ function ApplyJob({ job, onClose, onSuccess }) {
               <button
                 type="submit"
                 className="apply-submit-btn"
-                disabled={submitting}
+                disabled={
+                  submitting ||
+                  !resumeId ||
+                  resumes.length === 0
+                }
               >
                 {submitting ? "Submitting..." : "Submit Application"}
               </button>

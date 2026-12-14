@@ -531,3 +531,163 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+
+/* Clickable Job Cards */
+.clickable-job-card {
+  cursor: pointer;
+}
+
+.clickable-job-card:focus-visible {
+  outline: 2px solid #087f70;
+  outline-offset: 3px;
+}
+
+/* View Details Button */
+.view-job-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 16px;
+  border: 1px solid #087f70;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #087f70;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.view-job-btn:hover {
+  background: #087f70;
+  color: #ffffff;
+}
+
+/* Job Card Actions */
+.job-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Applied Status */
+.applied-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 15px;
+  border: 1px solid #b7dcd5;
+  border-radius: 7px;
+  background: #e8f5f2;
+  color: #087f70;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.applied-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #087f70;
+}
+
+/* Apply Button */
+.apply-job-btn {
+  min-width: 115px;
+  padding: 10px 17px;
+  border: none;
+  border-radius: 7px;
+  background: #087f70;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.apply-job-btn:hover {
+  background: #06665b;
+}
+
+/* Responsive Actions */
+@media (max-width: 600px) {
+  .job-card-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .job-card-actions button {
+    flex: 1;
+  }
+}
+
+/* Job Card Actions */
+.job-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.applied-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 15px;
+  border: 1px solid #b7dcd5;
+  border-radius: 7px;
+  background: #e8f5f2;
+  color: #087f70;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.applied-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #087f70;
+  flex-shrink: 0;
+}
+
+.apply-job-btn {
+  min-width: 115px;
+  padding: 10px 17px;
+  border: none;
+  border-radius: 7px;
+  background: #087f70;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.apply-job-btn:hover {
+  background: #06665b;
+}
+
+.apply-job-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .job-card-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .job-card-actions button {
+    flex: 1;
+  }
+}

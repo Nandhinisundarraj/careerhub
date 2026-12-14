@@ -1,6 +1,7 @@
 
 const prisma = require("../lib/prisma");
 const sendEmail = require("../utils/email");
+const cloudinary = require("../config/cloudinary");
 
 // Send email without interrupting the API if email delivery fails
 const sendNotificationEmail = async (emailData) => {
@@ -11,37 +12,33 @@ const sendNotificationEmail = async (emailData) => {
   }
 };
 
+// Generate a temporary signed URL for an authenticated Cloudinary PDF
+const generateApplicantResumeUrl = (publicId) => {
+  if (!publicId) return null;
+
+  return cloudinary.utils.private_download_url(publicId, "pdf", {
+    resource_type: "raw",
+    type: "authenticated",
+    expires_at: Math.floor(Date.now() / 1000) + 300,
+    attachment: false,
+  });
+};
+
 // POST /api/jobs/:id/apply
 // Candidate: Apply for an OPEN job
 const applyForJob = async (req, res, next) => {
   try {
     const { id: jobId } = req.params;
-    const { coverLetter, resumeLink } = req.body;
+    const { coverLetter, resumeId } = req.body;
 
     if (
       typeof coverLetter !== "string" ||
       !coverLetter.trim() ||
-      typeof resumeLink !== "string" ||
-      !resumeLink.trim()
+      typeof resumeId !== "string" ||
+      !resumeId.trim()
     ) {
       return res.status(400).json({
-        message: "Cover letter and resume link are required",
-      });
-    }
-
-    let parsedUrl;
-
-    try {
-      parsedUrl = new URL(resumeLink.trim());
-    } catch {
-      return res.status(400).json({
-        message: "Please provide a valid resume URL",
-      });
-    }
-
-    if (!["http:", "https:"].includes(parsedUrl.protocol)) {
-      return res.status(400).json({
-        message: "Resume link must start with HTTP or HTTPS",
+        message: "Cover letter and resume selection are required",
       });
     }
 
@@ -76,13 +73,29 @@ const applyForJob = async (req, res, next) => {
       });
     }
 
-    // Create application and fetch candidate/job details
+    // Verify selected resume belongs to this candidate
+    const resume = await prisma.resume.findFirst({
+      where: {
+        id: resumeId,
+        candidateId: req.user.userId,
+      },
+    });
+
+    if (!resume) {
+      return res.status(404).json({
+        message: "Selected resume not found. Please choose a valid resume.",
+      });
+    }
+
+    // Save the selected resume details with the application
     const application = await prisma.application.create({
       data: {
         jobId,
         candidateId: req.user.userId,
         coverLetter: coverLetter.trim(),
-        resumeLink: resumeLink.trim(),
+        resumeLink: resume.resumeUrl,
+        resumePublicId: resume.publicId,
+        resumeName: resume.name,
       },
       include: {
         candidate: {
@@ -110,35 +123,17 @@ const applyForJob = async (req, res, next) => {
       html: `
         <div style="font-family: Arial, sans-serif; padding: 20px; color: #333;">
           <h2>Hello ${application.candidate.name || "Candidate"},</h2>
-
           <p>Your job application has been submitted successfully!</p>
-
           <h3>Application Details</h3>
-
-          <p>
-            <strong>Job Title:</strong>
-            ${application.job.title}
-          </p>
-
-          <p>
-            <strong>Company:</strong>
-            ${application.job.company.name}
-          </p>
-
-          <p>
-            <strong>Application Status:</strong>
-            Applied
-          </p>
-
+          <p><strong>Job Title:</strong> ${application.job.title}</p>
+          <p><strong>Company:</strong> ${application.job.company.name}</p>
+          <p><strong>Resume:</strong> ${application.resumeName}</p>
+          <p><strong>Application Status:</strong> Applied</p>
           <p>
             Thank you for applying through CareerHub.
             We will notify you when the employer updates your application status.
           </p>
-
-          <p>
-            Best regards,<br/>
-            CareerHub Team
-          </p>
+          <p>Best regards,<br/>CareerHub Team</p>
         </div>
       `,
     });
@@ -248,12 +243,10 @@ const updateApplicationStatus = async (req, res, next) => {
 
     if (!allowedStatuses.includes(status)) {
       return res.status(400).json({
-        message:
-          "Status must be UNDER_REVIEW, SHORTLISTED or REJECTED",
+        message: "Status must be UNDER_REVIEW, SHORTLISTED or REJECTED",
       });
     }
 
-    // Fetch application, candidate and company details
     const application = await prisma.application.findUnique({
       where: { id },
       include: {
@@ -277,15 +270,12 @@ const updateApplicationStatus = async (req, res, next) => {
       });
     }
 
-    // Verify employer owns this job
     if (application.job.company.ownerId !== req.user.userId) {
       return res.status(403).json({
-        message:
-          "You cannot update applicants for another employer's job",
+        message: "You cannot update applicants for another employer's job",
       });
     }
 
-    // Prevent duplicate emails when status remains unchanged
     if (application.status === status) {
       return res.status(200).json({
         success: true,
@@ -294,7 +284,6 @@ const updateApplicationStatus = async (req, res, next) => {
       });
     }
 
-    // Update application status
     const updatedApplication = await prisma.application.update({
       where: { id },
       data: { status },
@@ -309,51 +298,26 @@ const updateApplicationStatus = async (req, res, next) => {
     const statusMessages = {
       UNDER_REVIEW:
         "Your application is currently under review by the employer.",
-
       SHORTLISTED:
         "Congratulations! Your application has been shortlisted by the employer.",
-
       REJECTED:
         "Thank you for your interest. Unfortunately, your application was not selected by the employer.",
     };
 
-    // Send status update email only to candidate
     await sendNotificationEmail({
       to: application.candidate.email,
       subject: `Application Status Update - ${statusLabels[status]} | CareerHub`,
       html: `
         <div style="font-family: Arial, sans-serif; padding: 20px; color: #333;">
           <h2>Hello ${application.candidate.name || "Candidate"},</h2>
-
           <p>The employer has updated your job application.</p>
-
           <h3>Application Details</h3>
-
-          <p>
-            <strong>Job Title:</strong>
-            ${application.job.title}
-          </p>
-
-          <p>
-            <strong>Company:</strong>
-            ${application.job.company.name}
-          </p>
-
-          <p>
-            <strong>Updated Application Status:</strong>
-            ${statusLabels[status]}
-          </p>
-
+          <p><strong>Job Title:</strong> ${application.job.title}</p>
+          <p><strong>Company:</strong> ${application.job.company.name}</p>
+          <p><strong>Updated Application Status:</strong> ${statusLabels[status]}</p>
           <p>${statusMessages[status]}</p>
-
-          <p>
-            You can log in to CareerHub to view your application details.
-          </p>
-
-          <p>
-            Best regards,<br/>
-            CareerHub Team
-          </p>
+          <p>You can log in to CareerHub to view your application details.</p>
+          <p>Best regards,<br/>CareerHub Team</p>
         </div>
       `,
     });
@@ -414,13 +378,17 @@ const getApplicantProfile = async (req, res, next) => {
       });
     }
 
-    // Check whether this employer owns the job
+    // Verify employer owns this job
     if (application.job.company.ownerId !== req.user.userId) {
       return res.status(403).json({
-        message:
-          "You cannot view applicants for another employer's job",
+        message: "You cannot view applicants for another employer's job",
       });
     }
+
+    // Generate signed URL for the exact resume submitted with this application
+    const resumeViewUrl = application.resumePublicId
+      ? generateApplicantResumeUrl(application.resumePublicId)
+      : application.resumeLink || null;
 
     return res.status(200).json({
       success: true,
@@ -430,7 +398,11 @@ const getApplicantProfile = async (req, res, next) => {
         applicationStatus: application.status,
         appliedAt: application.createdAt,
         coverLetter: application.coverLetter,
+
+        resumeName: application.resumeName || "Candidate Resume",
         resumeLink: application.resumeLink,
+        resumeViewUrl,
+
         job: {
           id: application.job.id,
           title: application.job.title,
@@ -440,6 +412,7 @@ const getApplicantProfile = async (req, res, next) => {
       },
     });
   } catch (error) {
+    console.error("Get applicant profile error:", error);
     next(error);
   }
 };

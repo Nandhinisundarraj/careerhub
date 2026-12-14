@@ -18,15 +18,16 @@ const errorHandler = require("../backend/middleware/errorHandler");
 const app = express();
 
 // Allowed frontend origins
+
 const allowedOrigins = [
   "http://localhost:5173",
   "http://localhost:3000",
   "https://careerhub-chi-seven.vercel.app",
-   "https://careerhub-ouq70aacu-xyz-15b5.vercel.app",
+  "https://careerhub-ouq70aacu-xyz-15b5.vercel.app",
   "https://careerhub-tmx7.vercel.app",
-  
-]
-// CORS configuration
+  process.env.DASHBOARD_URL
+].filter(Boolean);
+
 app.use(
   cors({
     origin: (origin, callback) => {
@@ -35,13 +36,14 @@ app.use(
       }
 
       console.log("Blocked CORS origin:", origin);
-      return callback(new Error("Not allowed by CORS"));
+      return callback(null, false);
     },
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"],
+    allowedHeaders: ["Content-Type", "Authorization"]
   })
 );
+
 
 // Body parser
 app.use(express.json());
